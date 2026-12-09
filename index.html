@@ -1,0 +1,928 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard de Performance Logística</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--azul:#12345a;--azul2:#1d4e89;--fundo:#f2f5f9;--texto:#263445;--verde:#16834a;--vermelho:#c0392b;--laranja:#d97706;--cinza:#64748b;--borda:#dce3ec}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;background:var(--fundo);color:var(--texto)}
+.container{max-width:1700px;margin:auto}
+header{background:linear-gradient(120deg,#102d50,#1e548c);color:white;padding:25px;border-radius:14px;margin-bottom:20px}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;opacity:.85}
+.panel{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 9px #142b4610}
+.panel h2{margin:0 0 18px;color:var(--azul);font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:bold;color:#536477}
+input,select{width:100%;min-width:0;padding:10px;border:1px solid var(--borda);border-radius:7px;background:white;color:var(--texto);outline:none}
+input:focus,select:focus{border-color:var(--azul2)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px;align-items:center}
+button{border:0;border-radius:7px;padding:11px 15px;font-weight:bold;cursor:pointer;color:white;background:var(--azul2)}
+button:hover{opacity:.88}
+button:disabled{opacity:.4;cursor:not-allowed}
+.green{background:var(--verde)}.red{background:var(--vermelho)}.orange{background:var(--laranja)}.dark{background:#334155}.gray{background:#64748b}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.kpi{background:white;padding:17px;border-radius:11px;border-left:4px solid var(--azul2);box-shadow:0 2px 9px #142b4610;min-width:0}
+.kpi small{display:block;color:var(--cinza);font-size:12px;margin-bottom:9px}
+.kpi strong{font-size:24px;color:var(--azul);overflow-wrap:anywhere}
+.table-wrap{overflow:auto;width:100%}
+table{width:100%;border-collapse:collapse;min-width:1500px;font-size:12px}
+th{background:#edf2f8;color:var(--azul);text-align:left;padding:12px 9px;white-space:nowrap}
+td{padding:10px 9px;border-bottom:1px solid #edf0f4;white-space:nowrap}
+tr:hover td{background:#f8fafc}
+.status{display:inline-block;border-radius:20px;padding:5px 9px;font-weight:bold;font-size:11px}
+.no-prazo{background:#dcfce7;color:#166534}.atrasado{background:#fee2e2;color:#991b1b}.pendente{background:#fef3c7;color:#92400e}.sem-previsao{background:#e2e8f0;color:#475569}
+.mini{padding:6px 9px;font-size:11px;margin-right:4px}
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chart-box{border:1px solid var(--borda);border-radius:10px;padding:15px;min-width:0;background:#fff}
+.chart-box h3{font-size:14px;color:var(--azul);margin:0 0 5px}
+.chart-box p{font-size:11px;color:#64748b;margin:0 0 10px}
+.chart-box canvas{width:100%;height:300px;display:block}
+.chart-wide{grid-column:1/-1}
+.pagination-info{font-weight:bold;color:#475569;font-size:13px}
+.flash-title{border-bottom:2px solid #dce3ec;padding-bottom:13px;margin-bottom:17px}
+.flash-title h2{margin-bottom:5px}
+.flash-date{font-size:12px;color:#64748b}
+.flash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.flash-card{background:#f1f5f9;padding:13px;border-radius:8px;border-left:3px solid var(--azul2)}
+.flash-card small{display:block;color:#64748b;font-size:11px;margin-bottom:7px}
+.flash-card strong{font-size:20px;color:var(--azul)}
+.flash-section{margin:17px 0}
+.flash-section h3{color:var(--azul);font-size:14px;margin-bottom:8px}
+.flash-section p,.flash-section li{font-size:13px;line-height:1.6}
+.flash-section ul{padding-left:20px}
+.flash-critical{background:#fff7ed;border-left:4px solid #ea580c;padding:12px;border-radius:7px}
+.daily-bar{display:flex;gap:14px;align-items:end;flex-wrap:wrap}
+.daily-bar .field{min-width:220px;flex:1}
+.daily-note{font-size:12px;color:#64748b;margin-top:9px;line-height:1.5}
+@media(max-width:1000px){.grid,.kpis,.flash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.chart-grid{grid-template-columns:1fr}.chart-wide{grid-column:auto}}
+@media(max-width:600px){body{padding:10px}.grid,.kpis,.flash-grid{grid-template-columns:1fr}header h1{font-size:21px}}
+@media print{body{background:white;padding:0}body *{visibility:hidden}#flashReport,#flashReport *{visibility:visible}#flashReport{position:absolute;left:0;top:0;width:100%;box-shadow:none;margin:0}.no-print{display:none!important}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h1>Dashboard de Performance Logística</h1>
+<p>Controle operacional de fretes, carregamentos, volumes e entregas</p>
+</header>
+
+<section class="panel">
+<h2>Visão diária da operação</h2>
+<div class="daily-bar">
+<div class="field">
+<label>Selecionar data da operação</label>
+<select id="filtroDiaOperacao"><option value="">Todas as datas</option></select>
+</div>
+<div class="field">
+<label>Resumo do dia selecionado</label>
+<div id="resumoDia" style="padding:10px;border:1px solid var(--borda);border-radius:7px;background:#f8fafc">Consolidado</div>
+</div>
+</div>
+<p class="daily-note">O seletor diário serve para consultar o resumo de uma data. A relação de fretes e os indicadores gerais consideram todos os registros, respeitando os filtros de consulta.</p>
+</section>
+
+<section class="panel">
+<h2 id="formTitle">Cadastro de Frete</h2>
+<form id="freteForm">
+<input type="hidden" id="editId">
+<div class="grid">
+<div class="field"><label>Data da Operação</label><input type="date" id="dataOperacao" required></div>
+<div class="field"><label>Tipo de Frete</label><select id="frete" required><option value="">Selecione</option><option value="CIF">CIF</option><option value="FOB">FOB</option></select></div>
+<div class="field"><label>Origem</label><input id="origem" required></div>
+<div class="field"><label>Destino</label><input id="destino" required></div>
+<div class="field"><label>UF Destino</label><select id="ufDestino" required><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
+<div class="field"><label>Placa</label><input id="placa" placeholder="ABC1D23"></div>
+<div class="field"><label>Motorista</label><input id="motorista"></div>
+<div class="field"><label>Data de Disponibilidade</label><input type="date" id="disponibilidade" required></div>
+<div class="field"><label>Data Prevista de Carregamento</label><input type="date" id="prevCarga"></div>
+<div class="field"><label>Data Real do Carregamento</label><input type="date" id="realCarga"></div>
+<div class="field"><label>Volume Disponível (t)</label><input type="number" id="volumeDisponivel" min="0" step="0.001" required></div>
+<div class="field"><label>Volume Carregado (t)</label><input type="number" id="volumeCarregado" min="0" step="0.001" value="0"></div>
+<div class="field"><label>Data Prevista de Entrega</label><input type="date" id="prevEntrega"></div>
+<div class="field"><label>Data Real de Entrega</label><input type="date" id="realEntrega"></div>
+</div>
+<div class="actions">
+<button type="submit" class="green" id="saveButton">Adicionar Frete</button>
+<button type="button" class="gray" onclick="limparFormulario()">Limpar formulário</button>
+</div>
+</form>
+</section>
+
+<section class="panel">
+<h2>Filtros de Consulta</h2>
+<div class="grid">
+<div class="field"><label>Data da operação</label><input type="date" id="filtroDataOperacao"></div>
+<div class="field"><label>Placa</label><input id="filtroPlaca" placeholder="Digite a placa"></div>
+</div>
+<div class="actions">
+<button onclick="aplicarFiltros()">Aplicar filtros</button>
+<button class="gray" onclick="limparFiltros()">Limpar filtros</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>Relação de Fretes</h2>
+<div class="actions no-print" style="margin-bottom:15px">
+<button class="green" onclick="exportarExcel()">📊 EXPORTAR PARA EXCEL</button>
+<button class="gray" onclick="exportarCSV()">EXPORTAR CSV</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Data da Operação</th><th>Tipo de Frete</th><th>Origem</th><th>Destino</th><th>UF</th><th>Placa</th><th>Motorista</th><th>Disponibilidade</th><th>Prev. Carregamento</th><th>Real. Carregamento</th><th>SLA Carga</th><th>Status Carga</th><th>Vol. Disponível</th><th>Vol. Carregado</th><th>Diferença</th><th>% Atendimento</th><th>Prev. Entrega</th><th>Real. Entrega</th><th>SLA Entrega</th><th>Status Entrega</th><th>Ações</th>
+</tr></thead>
+<tbody id="tabelaFretes"></tbody>
+</table>
+</div>
+<div id="paginacaoFretes" class="actions no-print" style="justify-content:center;align-items:center;margin-top:15px"></div>
+</section>
+
+<section class="kpis">
+<div class="kpi"><small>Total de Fretes</small><strong id="kTotal">0</strong></div>
+<div class="kpi"><small>SLA de Carregamento</small><strong id="kCarga">0%</strong></div>
+<div class="kpi"><small>SLA de Entrega</small><strong id="kEntrega">0%</strong></div>
+<div class="kpi"><small>Atendimento de Volume</small><strong id="kVolume">0%</strong></div>
+<div class="kpi"><small>Volume Disponível</small><strong id="kDisponivel">0 t</strong></div>
+<div class="kpi"><small>Volume Carregado</small><strong id="kCarregado">0 t</strong></div>
+<div class="kpi"><small>Diferença de Volume</small><strong id="kDiferenca">0 t</strong></div>
+<div class="kpi"><small>Fretes em Aberto</small><strong id="kAberto">0</strong></div>
+</section>
+
+<section class="panel">
+<h2>Situação Operacional</h2>
+<div class="kpis">
+<div class="kpi"><small>Carregamentos no prazo</small><strong id="cargaPrazo">0</strong></div>
+<div class="kpi"><small>Carregamentos atrasados</small><strong id="cargaAtraso">0</strong></div>
+<div class="kpi"><small>Entregas no prazo</small><strong id="entregaPrazo">0</strong></div>
+<div class="kpi"><small>Entregas atrasadas</small><strong id="entregaAtraso">0</strong></div>
+<div class="kpi"><small>Carregamentos pendentes</small><strong id="cargaPendente">0</strong></div>
+<div class="kpi"><small>Entregas pendentes</small><strong id="entregaPendente">0</strong></div>
+<div class="kpi"><small>Média SLA Carregamento</small><strong id="mediaCarga">0 dias</strong></div>
+<div class="kpi"><small>Média SLA Entrega</small><strong id="mediaEntrega">0 dias</strong></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Análise Gráfica de Desempenho Logístico</h2>
+<div class="chart-grid">
+<div class="chart-box">
+<h3>1. SLA de Carregamento</h3>
+<p>Distribuição dos carregamentos por situação.</p>
+<canvas id="graficoCarga" width="700" height="340"></canvas>
+</div>
+<div class="chart-box">
+<h3>2. SLA de Entrega</h3>
+<p>Distribuição das entregas por situação.</p>
+<canvas id="graficoEntrega" width="700" height="340"></canvas>
+</div>
+<div class="chart-box">
+<h3>3. Carregamentos por Dia</h3>
+<p>Quantidade de carregamentos efetivamente realizados por data.</p>
+<canvas id="graficoDia" width="700" height="340"></canvas>
+</div>
+<div class="chart-box">
+<h3>4. Carregamentos Previstos x Realizados</h3>
+<p>Comparação diária entre o planejamento e a execução.</p>
+<canvas id="graficoPrevistoRealizado" width="700" height="340"></canvas>
+</div>
+<div class="chart-box">
+<h3>5. Volume Disponível x Carregado</h3>
+<p>Comparação de toneladas por data de operação.</p>
+<canvas id="graficoVolume" width="700" height="340"></canvas>
+</div>
+<div class="chart-box">
+<h3>6. Fretes por UF de Destino</h3>
+<p>Distribuição dos fretes por estado de destino.</p>
+<canvas id="graficoUF" width="700" height="340"></canvas>
+</div>
+<div class="chart-box">
+<h3>7. Quantidade de Atrasos</h3>
+<p>Classificação dos atrasos por quantidade de dias.</p>
+<canvas id="graficoAtrasos" width="700" height="340"></canvas>
+</div>
+<div class="chart-box chart-wide">
+<h3>8. Evolução do SLA ao Longo do Tempo</h3>
+<p>Percentual diário de carregamentos e entregas realizados no prazo.</p>
+<canvas id="graficoEvolucaoSLA" width="1200" height="340"></canvas>
+</div>
+</div>
+</section>
+
+
+
+<section class="panel" id="flashReport">
+<div class="flash-title"><h2>FLASH REPORT | PERFORMANCE LOGÍSTICA</h2><div class="flash-date" id="flashData"></div></div>
+<div class="flash-grid">
+<div class="flash-card"><small>Total de fretes</small><strong id="frTotal">0</strong></div>
+<div class="flash-card"><small>SLA de carregamento</small><strong id="frCarga">0%</strong></div>
+<div class="flash-card"><small>SLA de entrega</small><strong id="frEntrega">0%</strong></div>
+<div class="flash-card"><small>Atendimento de volume</small><strong id="frVolume">0%</strong></div>
+<div class="flash-card"><small>Volume disponível</small><strong id="frDisponivel">0 t</strong></div>
+<div class="flash-card"><small>Volume carregado</small><strong id="frCarregado">0 t</strong></div>
+<div class="flash-card"><small>Diferença de volume</small><strong id="frDiferenca">0 t</strong></div>
+<div class="flash-card"><small>Fretes em aberto</small><strong id="frAberto">0</strong></div>
+</div>
+<div class="flash-section"><h3>1. Análise Executiva</h3><p id="frAnalise"></p></div>
+<div class="flash-section"><h3>2. Desempenho Operacional</h3><ul id="frDesempenho"></ul></div>
+<div class="flash-section"><h3>3. Pontos de Atenção</h3><div class="flash-critical"><ul id="frAtencao"></ul></div></div>
+<div class="flash-section"><h3>4. Fretes Críticos</h3><div class="table-wrap"><table style="min-width:650px"><thead><tr><th>Tipo</th><th>Destino</th><th>Motorista</th><th>Status Carregamento</th><th>Status Entrega</th></tr></thead><tbody id="frCriticos"></tbody></table></div></div>
+<div class="flash-section"><h3>5. Recomendação Operacional</h3><p id="frRecomendacao"></p></div>
+<div class="flash-section"><p style="font-size:10px;color:#64748b">Relatório gerado automaticamente com base nos registros e filtros aplicados no dashboard.</p></div>
+</section>
+
+<div class="actions no-print">
+<button class="green" onclick="copiarFlash()">Copiar Flash Report</button>
+<button id="btnImagem" onclick="baixarFlashImagem()">Baixar Flash Report em imagem</button>
+<button class="dark" onclick="window.print()">Salvar Flash Report em PDF</button>
+</div>
+</div>
+
+<script>
+const STORAGE_KEY="dashboard_performance_logistica_v1";
+const ITENS_POR_PAGINA=5;
+let paginaAtual=1;
+let fretes=carregarDados();
+
+function carregarDados(){
+  try{
+    const dados=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+    return Array.isArray(dados)?dados.map(f=>({...f,id:f.id||gerarId(),dataOperacao:f.dataOperacao||f.realCarga||f.disponibilidade||hojeISO()})):[];
+  }catch(e){return []}
+}
+function gerarId(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
+function salvarDados(){localStorage.setItem(STORAGE_KEY,JSON.stringify(fretes))}
+function valor(id){return document.getElementById(id).value.trim()}
+function numero(n){return Number(n||0)}
+function formatar(n){return numero(n).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function dataBR(data){
+  if(!data)return "-";
+  const p=data.split("-");
+  return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:"-";
+}
+function hojeISO(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function diasEntre(inicio,fim){
+  if(!inicio||!fim)return null;
+  return Math.round((new Date(fim+"T12:00:00")-new Date(inicio+"T12:00:00"))/86400000);
+}
+function statusSLA(real,previsto){
+  if(!previsto)return "Sem previsão";
+  if(real)return real<=previsto?"No prazo":"Atrasado";
+  return hojeISO()>previsto?"Atrasado":"Pendente";
+}
+function calcular(f){
+  const slaC=diasEntre(f.disponibilidade,f.realCarga);
+  const slaE=diasEntre(f.realCarga,f.realEntrega);
+  const disponivel=numero(f.volumeDisponivel);
+  const carregado=numero(f.volumeCarregado);
+  return {
+    slaC,slaE,
+    statusC:statusSLA(f.realCarga,f.prevCarga),
+    statusE:statusSLA(f.realEntrega,f.prevEntrega),
+    diferenca:disponivel-carregado,
+    atendimento:disponivel>0?carregado/disponivel*100:0
+  };
+}
+function escapar(s){
+  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* CADASTRO E EDIÇÃO */
+document.getElementById("freteForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  const id=valor("editId");
+  const f={
+    id:id||gerarId(),
+    dataOperacao:valor("dataOperacao"),
+    frete:valor("frete"),
+    origem:valor("origem"),
+    destino:valor("destino"),
+    ufDestino:valor("ufDestino"),
+    placa:valor("placa").toUpperCase(),
+    motorista:valor("motorista"),
+    disponibilidade:valor("disponibilidade"),
+    prevCarga:valor("prevCarga"),
+    realCarga:valor("realCarga"),
+    volumeDisponivel:numero(valor("volumeDisponivel")),
+    volumeCarregado:numero(valor("volumeCarregado")),
+    prevEntrega:valor("prevEntrega"),
+    realEntrega:valor("realEntrega")
+  };
+
+  if(!f.dataOperacao||!f.frete||!f.origem||!f.destino||!f.disponibilidade){
+    alert("Preencha os campos obrigatórios.");return;
+  }
+  if(f.prevCarga&&f.prevCarga<f.disponibilidade){
+    alert("A previsão de carregamento não pode ser anterior à disponibilidade.");return;
+  }
+  if(f.realCarga&&f.realCarga<f.disponibilidade){
+    alert("A data real de carregamento não pode ser anterior à disponibilidade.");return;
+  }
+  if(f.realEntrega&&!f.realCarga){
+    alert("Informe a data real do carregamento antes da entrega.");return;
+  }
+  if(f.realEntrega&&f.realEntrega<f.realCarga){
+    alert("A data real de entrega não pode ser anterior ao carregamento.");return;
+  }
+  if(f.volumeCarregado>f.volumeDisponivel&&!confirm("O volume carregado é maior que o volume disponível. Deseja continuar?"))return;
+
+  if(id){
+    const index=fretes.findIndex(x=>x.id===id);
+    if(index>=0)fretes[index]=f;
+  }else{
+    fretes.push(f);
+  }
+  salvarDados();
+  atualizarDiasOperacao();
+  paginaAtual=1;
+  limparFormulario();
+  renderizar();
+  alert(id?"Frete atualizado com sucesso.":"Frete adicionado ao histórico com sucesso.");
+});
+
+function limparFormulario(){
+  document.getElementById("freteForm").reset();
+  document.getElementById("editId").value="";
+  document.getElementById("formTitle").textContent="Cadastro de Frete";
+  document.getElementById("saveButton").textContent="Adicionar Frete";
+  document.getElementById("dataOperacao").value=hojeISO();
+}
+function editarFrete(id){
+  const f=fretes.find(x=>x.id===id);
+  if(!f)return;
+  ["dataOperacao","frete","origem","destino","ufDestino","placa","motorista","disponibilidade","prevCarga","realCarga","volumeDisponivel","volumeCarregado","prevEntrega","realEntrega"].forEach(k=>{
+    document.getElementById(k).value=f[k]??"";
+  });
+  document.getElementById("editId").value=id;
+  document.getElementById("formTitle").textContent="Editar Frete";
+  document.getElementById("saveButton").textContent="Atualizar Frete";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function excluirFrete(id){
+  if(!confirm("Deseja realmente excluir este frete?"))return;
+  fretes=fretes.filter(x=>x.id!==id);
+  salvarDados();
+  atualizarDiasOperacao();
+  renderizar();
+}
+
+/* FILTROS */
+function atualizarDiasOperacao(){
+  const select=document.getElementById("filtroDiaOperacao");
+  const atual=select.value;
+  const dias=[...new Set(fretes.map(f=>f.dataOperacao||f.realCarga||f.disponibilidade).filter(Boolean))].sort().reverse();
+  select.innerHTML='<option value="">Todas as datas</option>'+dias.map(d=>`<option value="${d}">${dataBR(d)}</option>`).join("");
+  select.value=dias.includes(atual)?atual:"";
+}
+function filtrados(){
+  const dataConsulta=valor("filtroDataOperacao");
+  const placa=valor("filtroPlaca").toUpperCase();
+  return fretes.filter(f=>{
+    const dataOp=f.dataOperacao||f.realCarga||f.disponibilidade;
+    return (!dataConsulta||dataOp===dataConsulta)&&
+      (!placa||String(f.placa||"").toUpperCase().includes(placa));
+  });
+}
+function aplicarFiltros(){paginaAtual=1;renderizar()}
+function limparFiltros(){
+  document.getElementById("filtroDataOperacao").value="";
+  document.getElementById("filtroPlaca").value="";
+  paginaAtual=1;renderizar();
+}
+function percentualNoPrazo(lista,tipo){
+  const realizados=lista.filter(f=>tipo==="carga"?(f.realCarga&&f.prevCarga):(f.realEntrega&&f.prevEntrega));
+  if(!realizados.length)return 0;
+  return realizados.filter(f=>tipo==="carga"?f.realCarga<=f.prevCarga:f.realEntrega<=f.prevEntrega).length/realizados.length*100;
+}
+function media(lista,campo){
+  const vals=lista.map(f=>calcular(f)[campo]).filter(x=>x!==null);
+  return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
+}
+function contar(lista,tipo,status){return lista.filter(f=>calcular(f)[tipo]===status).length}
+
+/* PAGINAÇÃO */
+function renderizarPaginacao(totalRegistros){
+  const totalPaginas=Math.max(1,Math.ceil(totalRegistros/ITENS_POR_PAGINA));
+  paginaAtual=Math.min(Math.max(1,paginaAtual),totalPaginas);
+  const inicio=totalRegistros?(paginaAtual-1)*ITENS_POR_PAGINA+1:0;
+  const fim=Math.min(paginaAtual*ITENS_POR_PAGINA,totalRegistros);
+  document.getElementById("paginacaoFretes").innerHTML=`
+    <button class="gray" onclick="mudarPagina(-1)" ${paginaAtual===1?"disabled":""}>Página anterior</button>
+    <span class="pagination-info">Página ${paginaAtual} de ${totalPaginas} | Exibindo ${inicio} a ${fim} de ${totalRegistros} fretes</span>
+    <button onclick="mudarPagina(1)" ${paginaAtual===totalPaginas?"disabled":""}>Próxima página</button>`;
+}
+function mudarPagina(direcao){paginaAtual+=direcao;renderizar()}
+
+/* FERRAMENTAS DE DESENHO DOS GRÁFICOS */
+const CORES=["#16834a","#c0392b","#d97706","#64748b","#1d4e89","#8b5cf6","#0891b2","#be185d","#65a30d","#0f766e"];
+
+function prepararCanvas(id){
+  const canvas=document.getElementById(id);
+  const ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  return {canvas,ctx,w:canvas.width,h:canvas.height};
+}
+
+/* GRÁFICO DE ROSCA MELHORADO */
+function desenharPizza(id,itens){
+  const {ctx,w,h}=prepararCanvas(id);
+
+  const cores={
+    "No prazo":"#16a34a",
+    "Atrasados":"#dc2626",
+    "Atrasadas":"#dc2626",
+    "Pendentes":"#f59e0b",
+    "Sem previsão":"#94a3b8"
+  };
+
+  const total=itens.reduce((s,i)=>s+i.valor,0);
+  const noPrazo=itens.filter(i=>i.nome==="No prazo").reduce((s,i)=>s+i.valor,0);
+  const percentual=total?noPrazo/total*100:0;
+
+  const cx=w*.32;
+  const cy=h*.49;
+  const raioExterno=112;
+  const raioInterno=72;
+
+  if(!total){
+    ctx.beginPath();
+    ctx.arc(cx,cy,raioExterno,0,Math.PI*2);
+    ctx.arc(cx,cy,raioInterno,0,Math.PI*2,true);
+    ctx.fillStyle="#e2e8f0";
+    ctx.fill();
+
+    ctx.fillStyle="#64748b";
+    ctx.font="bold 18px Arial";
+    ctx.textAlign="center";
+    ctx.fillText("Sem dados",cx,cy+6);
+    return;
+  }
+
+  // Desenha os segmentos da rosca
+  let inicio=-Math.PI/2;
+
+  itens.forEach(item=>{
+    if(!item.valor)return;
+
+    const angulo=(item.valor/total)*Math.PI*2;
+
+    ctx.beginPath();
+    ctx.arc(cx,cy,raioExterno,inicio,inicio+angulo);
+    ctx.arc(cx,cy,raioInterno,inicio+angulo,inicio,true);
+    ctx.closePath();
+
+    ctx.fillStyle=cores[item.nome]||"#64748b";
+    ctx.fill();
+
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=5;
+    ctx.stroke();
+
+    inicio+=angulo;
+  });
+
+  // Número central: percentual no prazo
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillStyle="#12345a";
+  ctx.font="bold 34px Arial";
+  ctx.fillText(percentual.toFixed(1)+"%",cx,cy-5);
+
+  ctx.fillStyle="#64748b";
+  ctx.font="bold 13px Arial";
+  ctx.fillText("NO PRAZO",cx,cy+25);
+
+  // Legenda lateral com quantidade e percentual
+  let y=75;
+
+  itens.forEach(item=>{
+    const cor=cores[item.nome]||"#64748b";
+    const pct=total?item.valor/total*100:0;
+
+    ctx.fillStyle=cor;
+    ctx.beginPath();
+    ctx.arc(w*.62,y-4,8,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.textAlign="left";
+    ctx.textBaseline="alphabetic";
+    ctx.fillStyle="#334155";
+    ctx.font="bold 15px Arial";
+    ctx.fillText(item.nome,w*.62+18,y+1);
+
+    ctx.fillStyle="#64748b";
+    ctx.font="13px Arial";
+    ctx.fillText(
+      `${item.valor} fretes | ${pct.toFixed(1)}%`,
+      w*.62+18,y+23
+    );
+
+    y+=58;
+  });
+
+  // Rodapé do gráfico com total de registros
+  ctx.textAlign="center";
+  ctx.fillStyle="#94a3b8";
+  ctx.font="12px Arial";
+  ctx.fillText("Total analisado: "+total+" fretes",cx,h-16);
+}
+
+function desenharBarras(id,categorias,series){
+  const {ctx,w,h}=prepararCanvas(id);
+  if(!categorias.length||!series.length||!series.some(s=>s.valores.some(v=>v>0))){
+    ctx.fillStyle="#64748b";ctx.font="18px Arial";ctx.textAlign="center";
+    ctx.fillText("Sem dados para apresentar",w/2,h/2);return;
+  }
+  const left=65,right=20,top=30,bottom=75;
+  const plotW=w-left-right,plotH=h-top-bottom;
+  const max=Math.max(1,...series.flatMap(s=>s.valores));
+  const escala=max*1.15;
+  ctx.font="12px Arial";ctx.textAlign="right";ctx.fillStyle="#64748b";
+  for(let i=0;i<=4;i++){
+    const y=top+plotH-i*plotH/4;
+    const val=escala*i/4;
+    ctx.strokeStyle="#e8edf3";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+    ctx.fillText(val.toFixed(0),left-9,y+4);
+  }
+  const grupo=plotW/categorias.length;
+  const largura=Math.min(35,grupo/(series.length+1));
+  categorias.forEach((cat,i)=>{
+    series.forEach((s,j)=>{
+      const v=s.valores[i]||0;
+      const bh=v/escala*plotH;
+      const x=left+i*grupo+grupo/2+(j-(series.length-1)/2)*largura-largura/2;
+      ctx.fillStyle=s.cor||CORES[j%CORES.length];
+      ctx.fillRect(x,top+plotH-bh,largura-3,bh);
+    });
+    ctx.save();ctx.translate(left+i*grupo+grupo/2,h-bottom+12);
+    ctx.rotate(-Math.PI/5);ctx.textAlign="right";ctx.fillStyle="#475569";ctx.font="11px Arial";
+    ctx.fillText(cat,0,0);ctx.restore();
+  });
+  let lx=left;
+  series.forEach((s)=>{
+    ctx.fillStyle=s.cor||CORES[0];ctx.fillRect(lx,h-17,12,12);
+    ctx.fillStyle="#475569";ctx.font="11px Arial";ctx.textAlign="left";
+    ctx.fillText(s.nome,lx+17,h-7);
+    lx+=Math.max(105,s.nome.length*7+35);
+  });
+}
+function desenharBarrasHorizontais(id,categorias,valores){
+  const {ctx,w,h}=prepararCanvas(id);
+  if(!categorias.length||!valores.some(v=>v>0)){
+    ctx.fillStyle="#64748b";ctx.font="18px Arial";ctx.textAlign="center";
+    ctx.fillText("Sem dados para apresentar",w/2,h/2);return;
+  }
+  const max=Math.max(1,...valores)*1.15;
+  const left=150,right=45,top=18,bottom=20;
+  const areaH=h-top-bottom;
+  const linha=Math.min(38,areaH/categorias.length);
+  ctx.font="12px Arial";
+  categorias.forEach((cat,i)=>{
+    const y=top+i*linha;
+    const largura=(w-left-right)*(valores[i]/max);
+    ctx.fillStyle="#475569";ctx.textAlign="right";
+    ctx.fillText(cat,left-10,y+linha*.62);
+    ctx.fillStyle=CORES[i%CORES.length];
+    ctx.fillRect(left,y+5,largura,Math.max(12,linha-10));
+    ctx.fillStyle="#263445";ctx.textAlign="left";
+    ctx.fillText(String(valores[i]),left+largura+7,y+linha*.62);
+  });
+}
+function desenharLinha(id,categorias,series){
+  const {ctx,w,h}=prepararCanvas(id);
+  const todas=series.flatMap(s=>s.valores.filter(v=>v!==null));
+  if(!categorias.length||!todas.length){
+    ctx.fillStyle="#64748b";ctx.font="18px Arial";ctx.textAlign="center";
+    ctx.fillText("Sem dados para apresentar",w/2,h/2);return;
+  }
+  const left=65,right=25,top=30,bottom=65;
+  const plotW=w-left-right,plotH=h-top-bottom;
+  ctx.font="12px Arial";ctx.textAlign="right";ctx.fillStyle="#64748b";
+  for(let i=0;i<=4;i++){
+    const y=top+plotH-i*plotH/4;
+    ctx.strokeStyle="#e8edf3";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+    ctx.fillText((i*25)+"%",left-9,y+4);
+  }
+  series.forEach((s,j)=>{
+    ctx.beginPath();ctx.strokeStyle=s.cor||CORES[j];ctx.lineWidth=3;
+    let started=false;
+    s.valores.forEach((v,i)=>{
+      if(v===null)return;
+      const x=left+(categorias.length===1?plotW/2:i*plotW/(categorias.length-1));
+      const y=top+plotH-(v/100)*plotH;
+      if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y);
+      ctx.save();ctx.fillStyle=s.cor||CORES[j];ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();ctx.restore();
+    });
+    ctx.stroke();
+  });
+  categorias.forEach((cat,i)=>{
+    const x=left+(categorias.length===1?plotW/2:i*plotW/(categorias.length-1));
+    ctx.fillStyle="#475569";ctx.font="11px Arial";ctx.textAlign="center";
+    ctx.fillText(cat,x,h-bottom+18);
+  });
+  let lx=left;
+  series.forEach(s=>{
+    ctx.fillStyle=s.cor;ctx.fillRect(lx,h-17,13,4);
+    ctx.fillStyle="#475569";ctx.textAlign="left";ctx.font="11px Arial";
+    ctx.fillText(s.nome,lx+19,h-12);lx+=145;
+  });
+}
+
+/* PREPARAÇÃO DOS DADOS DOS 8 GRÁFICOS */
+function atualizarGraficos(lista){
+  desenharPizza("graficoCarga",[
+    {nome:"No prazo",valor:contar(lista,"statusC","No prazo")},
+    {nome:"Atrasados",valor:contar(lista,"statusC","Atrasado")},
+    {nome:"Pendentes",valor:contar(lista,"statusC","Pendente")},
+    {nome:"Sem previsão",valor:contar(lista,"statusC","Sem previsão")}
+  ]);
+
+  desenharPizza("graficoEntrega",[
+    {nome:"No prazo",valor:contar(lista,"statusE","No prazo")},
+    {nome:"Atrasadas",valor:contar(lista,"statusE","Atrasado")},
+    {nome:"Pendentes",valor:contar(lista,"statusE","Pendente")},
+    {nome:"Sem previsão",valor:contar(lista,"statusE","Sem previsão")}
+  ]);
+
+  const datas=[...new Set(lista.map(f=>f.dataOperacao||f.realCarga||f.disponibilidade).filter(Boolean))].sort();
+  const datasExibidas=datas.slice(-12);
+  const rotulos=datasExibidas.map(dataBR);
+
+  const cargas=datasExibidas.map(d=>lista.filter(f=>f.realCarga===d).length);
+  desenharBarras("graficoDia",rotulos,[{nome:"Carregamentos",valores:cargas,cor:"#1d4e89"}]);
+
+  const previstos=datasExibidas.map(d=>lista.filter(f=>f.prevCarga===d).length);
+  const realizados=datasExibidas.map(d=>lista.filter(f=>f.realCarga===d).length);
+  desenharBarras("graficoPrevistoRealizado",rotulos,[
+    {nome:"Previstos",valores:previstos,cor:"#d97706"},
+    {nome:"Realizados",valores:realizados,cor:"#16834a"}
+  ]);
+
+  const volDisp=datasExibidas.map(d=>lista.filter(f=>(f.dataOperacao||f.realCarga||f.disponibilidade)===d).reduce((s,f)=>s+numero(f.volumeDisponivel),0));
+  const volCar=datasExibidas.map(d=>lista.filter(f=>(f.dataOperacao||f.realCarga||f.disponibilidade)===d).reduce((s,f)=>s+numero(f.volumeCarregado),0));
+  desenharBarras("graficoVolume",rotulos,[
+    {nome:"Disponível (t)",valores:volDisp,cor:"#1d4e89"},
+    {nome:"Carregado (t)",valores:volCar,cor:"#16834a"}
+  ]);
+
+  const porUF={};
+  lista.forEach(f=>{
+    const uf=f.ufDestino||"Não informado";
+    porUF[uf]=(porUF[uf]||0)+1;
+  });
+  const rankingUF=Object.entries(porUF).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  desenharBarrasHorizontais("graficoUF",rankingUF.map(x=>x[0]),rankingUF.map(x=>x[1]));
+
+  const faixas={"1 dia":0,"2 a 3 dias":0,"4 a 7 dias":0,"Acima de 7 dias":0};
+  lista.forEach(f=>{
+    const c=calcular(f);
+    let atraso=0;
+    if(c.statusC==="Atrasado"&&f.prevCarga){
+      atraso=diasEntre(f.prevCarga,f.realCarga||hojeISO());
+    }
+    if(c.statusE==="Atrasado"&&f.prevEntrega){
+      atraso=Math.max(atraso,diasEntre(f.prevEntrega,f.realEntrega||hojeISO()));
+    }
+    if(atraso<=0)return;
+    if(atraso===1)faixas["1 dia"]++;
+    else if(atraso<=3)faixas["2 a 3 dias"]++;
+    else if(atraso<=7)faixas["4 a 7 dias"]++;
+    else faixas["Acima de 7 dias"]++;
+  });
+  desenharBarras("graficoAtrasos",Object.keys(faixas),[
+    {nome:"Fretes atrasados",valores:Object.values(faixas),cor:"#c0392b"}
+  ]);
+
+  const datasSLA=[...new Set([
+    ...lista.filter(f=>f.realCarga&&f.prevCarga).map(f=>f.realCarga),
+    ...lista.filter(f=>f.realEntrega&&f.prevEntrega).map(f=>f.realEntrega)
+  ])].sort().slice(-12);
+
+  const slaCarga=datasSLA.map(d=>{
+    const itens=lista.filter(f=>f.realCarga===d&&f.prevCarga);
+    return itens.length?itens.filter(f=>f.realCarga<=f.prevCarga).length/itens.length*100:null;
+  });
+  const slaEntrega=datasSLA.map(d=>{
+    const itens=lista.filter(f=>f.realEntrega===d&&f.prevEntrega);
+    return itens.length?itens.filter(f=>f.realEntrega<=f.prevEntrega).length/itens.length*100:null;
+  });
+  desenharLinha("graficoEvolucaoSLA",datasSLA.map(dataBR),[
+    {nome:"SLA Carregamento",valores:slaCarga,cor:"#1d4e89"},
+    {nome:"SLA Entrega",valores:slaEntrega,cor:"#16834a"}
+  ]);
+
+  const dia=valor("filtroDiaOperacao");
+  const base=dia?fretes.filter(f=>(f.dataOperacao||f.realCarga||f.disponibilidade)===dia):fretes;
+  const cargasDia=base.filter(f=>!!f.realCarga).length;
+  document.getElementById("resumoDia").textContent=
+    (dia?dataBR(dia):"Todas as datas")+" | Carregamentos realizados: "+cargasDia+" | Registros: "+base.length;
+}
+
+/* RENDERIZAÇÃO DO DASHBOARD */
+function badge(status){
+  const classe={"No prazo":"no-prazo","Atrasado":"atrasado","Pendente":"pendente","Sem previsão":"sem-previsao"}[status]||"sem-previsao";
+  return `<span class="status ${classe}">${status}</span>`;
+}
+function renderizar(){
+  const lista=filtrados();
+  const total=lista.length;
+  const disponivel=lista.reduce((s,f)=>s+numero(f.volumeDisponivel),0);
+  const carregado=lista.reduce((s,f)=>s+numero(f.volumeCarregado),0);
+  const diferenca=disponivel-carregado;
+  const atendimento=disponivel>0?carregado/disponivel*100:0;
+  const slaCarga=percentualNoPrazo(lista,"carga");
+  const slaEntrega=percentualNoPrazo(lista,"entrega");
+  const aberto=lista.filter(f=>!f.realEntrega).length;
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+
+  set("kTotal",total);set("kCarga",slaCarga.toFixed(1)+"%");
+  set("kEntrega",slaEntrega.toFixed(1)+"%");set("kVolume",atendimento.toFixed(1)+"%");
+  set("kDisponivel",formatar(disponivel)+" t");set("kCarregado",formatar(carregado)+" t");
+  set("kDiferenca",formatar(diferenca)+" t");set("kAberto",aberto);
+
+  set("cargaPrazo",contar(lista,"statusC","No prazo"));
+  set("cargaAtraso",contar(lista,"statusC","Atrasado"));
+  set("cargaPendente",contar(lista,"statusC","Pendente"));
+  set("entregaPrazo",contar(lista,"statusE","No prazo"));
+  set("entregaAtraso",contar(lista,"statusE","Atrasado"));
+  set("entregaPendente",contar(lista,"statusE","Pendente"));
+  set("mediaCarga",media(lista,"slaC").toFixed(1)+" dias");
+  set("mediaEntrega",media(lista,"slaE").toFixed(1)+" dias");
+
+  const totalPaginas=Math.max(1,Math.ceil(lista.length/ITENS_POR_PAGINA));
+  paginaAtual=Math.min(paginaAtual,totalPaginas);
+  const inicio=(paginaAtual-1)*ITENS_POR_PAGINA;
+  const listaPagina=lista.slice(inicio,inicio+ITENS_POR_PAGINA);
+  const tbody=document.getElementById("tabelaFretes");
+
+  if(!lista.length){
+    tbody.innerHTML='<tr><td colspan="21">Nenhum frete encontrado.</td></tr>';
+  }else{
+    tbody.innerHTML=listaPagina.map(f=>{
+      const c=calcular(f);
+      return `<tr>
+      <td>${dataBR(f.dataOperacao||f.realCarga||f.disponibilidade)}</td>
+      <td><strong>${escapar(f.frete)}</strong></td><td>${escapar(f.origem)}</td>
+      <td>${escapar(f.destino)}</td><td>${escapar(f.ufDestino)}</td>
+      <td>${escapar(f.placa)}</td><td>${escapar(f.motorista)}</td>
+      <td>${dataBR(f.disponibilidade)}</td><td>${dataBR(f.prevCarga)}</td>
+      <td>${dataBR(f.realCarga)}</td><td>${c.slaC===null?"-":c.slaC+" dias"}</td>
+      <td>${badge(c.statusC)}</td><td>${formatar(f.volumeDisponivel)} t</td>
+      <td>${formatar(f.volumeCarregado)} t</td><td>${formatar(c.diferenca)} t</td>
+      <td>${c.atendimento.toFixed(1)}%</td><td>${dataBR(f.prevEntrega)}</td>
+      <td>${dataBR(f.realEntrega)}</td><td>${c.slaE===null?"-":c.slaE+" dias"}</td>
+      <td>${badge(c.statusE)}</td>
+      <td><button class="mini" onclick="editarFrete('${f.id}')">Editar</button>
+      <button class="mini red" onclick="excluirFrete('${f.id}')">Excluir</button></td>
+      </tr>`;
+    }).join("");
+  }
+
+  renderizarPaginacao(total);
+  gerarFlash(lista,{total,disponivel,carregado,diferenca,atendimento,slaCarga,slaEntrega,aberto});
+  atualizarGraficos(lista);
+}
+
+/* FLASH REPORT */
+function gerarFlash(lista,k){
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+  const dia=valor("filtroDiaOperacao");
+  set("flashData",(dia?"Operação de "+dataBR(dia)+" | ":"Consolidado de todos os registros | ")+"Emitido em: "+new Date().toLocaleString("pt-BR"));
+  set("frTotal",k.total);set("frCarga",k.slaCarga.toFixed(1)+"%");
+  set("frEntrega",k.slaEntrega.toFixed(1)+"%");set("frVolume",k.atendimento.toFixed(1)+"%");
+  set("frDisponivel",formatar(k.disponivel)+" t");set("frCarregado",formatar(k.carregado)+" t");
+  set("frDiferenca",formatar(k.diferenca)+" t");set("frAberto",k.aberto);
+
+  const atrasosCarga=contar(lista,"statusC","Atrasado");
+  const atrasosEntrega=contar(lista,"statusE","Atrasado");
+  const pendCarga=contar(lista,"statusC","Pendente");
+  const pendEntrega=contar(lista,"statusE","Pendente");
+  const semPrevCarga=contar(lista,"statusC","Sem previsão");
+  const semPrevEntrega=contar(lista,"statusE","Sem previsão");
+
+  set("frAnalise",`Foram identificados ${k.total} fretes. O desempenho de carregamento é de ${k.slaCarga.toFixed(1)}%, enquanto o desempenho de entrega é de ${k.slaEntrega.toFixed(1)}%. O atendimento de volume está em ${k.atendimento.toFixed(1)}%, considerando ${formatar(k.carregado)} toneladas carregadas de ${formatar(k.disponivel)} toneladas disponíveis.`);
+
+  const desempenho=[
+    `${contar(lista,"statusC","No prazo")} carregamentos no prazo e ${atrasosCarga} atrasados.`,
+    `${contar(lista,"statusE","No prazo")} entregas no prazo e ${atrasosEntrega} atrasadas.`,
+    `${pendCarga} carregamentos pendentes e ${pendEntrega} entregas pendentes.`,
+    `Média SLA de carregamento: ${media(lista,"slaC").toFixed(1)} dias.`,
+    `Média SLA de entrega: ${media(lista,"slaE").toFixed(1)} dias.`,
+    `Diferença de volume: ${formatar(k.diferenca)} toneladas.`,
+    `Fretes CIF: ${lista.filter(f=>f.frete==="CIF").length}; FOB: ${lista.filter(f=>f.frete==="FOB").length}.`
+  ];
+  document.getElementById("frDesempenho").innerHTML=desempenho.map(x=>`<li>${escapar(x)}</li>`).join("");
+
+  const atencoes=[];
+  if(atrasosCarga)atencoes.push(`${atrasosCarga} frete(s) com carregamento atrasado.`);
+  if(atrasosEntrega)atencoes.push(`${atrasosEntrega} frete(s) com entrega atrasada.`);
+  if(pendCarga)atencoes.push(`${pendCarga} carregamento(s) pendente(s).`);
+  if(pendEntrega)atencoes.push(`${pendEntrega} entrega(s) pendente(s).`);
+  if(semPrevCarga)atencoes.push(`${semPrevCarga} frete(s) sem previsão de carregamento.`);
+  if(semPrevEntrega)atencoes.push(`${semPrevEntrega} frete(s) sem previsão de entrega.`);
+  if(k.diferenca>0)atencoes.push(`${formatar(k.diferenca)} toneladas ainda não foram carregadas.`);
+  if(!atencoes.length)atencoes.push("Nenhum ponto crítico identificado.");
+  document.getElementById("frAtencao").innerHTML=atencoes.map(x=>`<li>${escapar(x)}</li>`).join("");
+
+  const criticos=lista.filter(f=>{
+    const c=calcular(f);return c.statusC==="Atrasado"||c.statusE==="Atrasado";
+  });
+  document.getElementById("frCriticos").innerHTML=criticos.length?criticos.map(f=>{
+    const c=calcular(f);
+    return `<tr><td>${escapar(f.frete)}</td><td>${escapar(f.destino)}</td><td>${escapar(f.motorista)}</td><td>${badge(c.statusC)}</td><td>${badge(c.statusE)}</td></tr>`;
+  }).join(""):'<tr><td colspan="5">Nenhum frete crítico identificado.</td></tr>';
+
+  let recomendacao="Manter o acompanhamento diário dos fretes, monitorar os prazos previstos e atualizar as datas reais.";
+  if(atrasosCarga||atrasosEntrega)recomendacao="Priorizar os fretes atrasados, identificar as causas dos desvios e alinhar um plano de ação com as áreas responsáveis.";
+  if(k.diferenca>0)recomendacao+=" Acompanhar o saldo de volume disponível ainda não carregado.";
+  if(semPrevCarga||semPrevEntrega)recomendacao+=" Regularizar as previsões pendentes.";
+  set("frRecomendacao",recomendacao);
+}
+
+/* EXPORTAÇÃO PARA EXCEL */
+function exportarExcel(){
+  const lista=filtrados();
+  if(!lista.length){alert("Não existem fretes cadastrados para exportar.");return}
+  const cab=[
+    "Data da Operação","Tipo de Frete","Origem","Destino","UF Destino",
+    "Placa","Motorista","Data de Disponibilidade","Data Prevista de Carregamento",
+    "Data Real do Carregamento","SLA de Carregamento (dias)","Status SLA Carregamento",
+    "Volume Disponível (t)","Volume Carregado (t)","Diferença de Volume (t)",
+    "% Atendimento de Volume","Data Prevista de Entrega","Data Real de Entrega",
+    "SLA de Entrega (dias)","Status SLA Entrega"
+  ];
+  const linhas=lista.map(f=>{
+    const c=calcular(f);
+    return [
+      dataBR(f.dataOperacao),f.frete,f.origem,f.destino,f.ufDestino,
+      f.placa,f.motorista,dataBR(f.disponibilidade),dataBR(f.prevCarga),
+      dataBR(f.realCarga),c.slaC??"",c.statusC,numero(f.volumeDisponivel),
+      numero(f.volumeCarregado),c.diferenca,c.atendimento.toFixed(2)+"%",
+      dataBR(f.prevEntrega),dataBR(f.realEntrega),c.slaE??"",c.statusE
+    ];
+  });
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial;font-size:10pt}th{background:#12345a;color:white}th,td{border:1px solid #999;padding:6px}</style></head><body><table>${[cab,...linhas].map((linha,i)=>`<tr>${linha.map(v=>i===0?`<th>${escapar(v)}</th>`:`<td>${escapar(v)}</td>`).join("")}</tr>`).join("")}</table></body></html>`;
+  const blob=new Blob(["\uFEFF",html],{type:"application/vnd.ms-excel;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;link.download="RELACAO_DE_FRETES_"+hojeISO()+".xls";
+  document.body.appendChild(link);link.click();document.body.removeChild(link);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportarCSV(){
+  const lista=filtrados();
+  if(!lista.length){alert("Não existem fretes para exportar.");return}
+  const cab=["Data da Operação","Tipo de Frete","Origem","Destino","UF Destino","Placa","Motorista","Data de disponibilidade","Data Prevista de Carregamento","Data Real do Carregamento","SLA de Carregamento (dias)","Status SLA Carregamento","Volume Disponível (t)","Volume Carregado (t)","Diferença de Volume (t)","% Atendimento de Volume","Data Prevista de Entrega","Data Real de Entrega","SLA de Entrega (dias)","Status SLA Entrega"];
+  const linhas=lista.map(f=>{
+    const c=calcular(f);
+    return [f.dataOperacao,f.frete,f.origem,f.destino,f.ufDestino,f.placa,f.motorista,f.disponibilidade,f.prevCarga,f.realCarga,c.slaC??"",c.statusC,f.volumeDisponivel,f.volumeCarregado,c.diferenca,c.atendimento.toFixed(2),f.prevEntrega,f.realEntrega,c.slaE??"",c.statusE];
+  });
+  const csv=[cab,...linhas].map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="CONTROLE_FRETES_"+hojeISO()+".csv";a.click();URL.revokeObjectURL(url);
+}
+
+/* FLASH REPORT */
+function textoFlash(){return document.getElementById("flashReport").innerText}
+async function copiarFlash(){
+  try{await navigator.clipboard.writeText(textoFlash());alert("Flash Report copiado com sucesso.");}
+  catch(e){
+    const area=document.createElement("textarea");area.value=textoFlash();document.body.appendChild(area);area.select();document.execCommand("copy");area.remove();alert("Flash Report copiado.");
+  }
+}
+async function baixarFlashImagem(){
+  const relatorio=document.getElementById("flashReport");
+  const botao=document.getElementById("btnImagem");
+  if(typeof html2canvas==="undefined"){alert("Verifique sua conexão com a internet para carregar a ferramenta de imagem.");return}
+  try{
+    botao.disabled=true;botao.textContent="Gerando imagem...";
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const canvas=await html2canvas(relatorio,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
+    const link=document.createElement("a");
+    link.download="FLASH_REPORT_LOGISTICA_"+hojeISO()+".png";
+    link.href=canvas.toDataURL("image/png");link.click();
+  }catch(e){console.error(e);alert("Não foi possível gerar a imagem.");}
+  finally{botao.disabled=false;botao.textContent="Baixar Flash Report em imagem";}
+}
+
+/* INICIALIZAÇÃO */
+document.getElementById("filtroDataOperacao").addEventListener("change",aplicarFiltros);
+document.getElementById("filtroPlaca").addEventListener("input",()=>{paginaAtual=1;renderizar()});
+document.getElementById("filtroDiaOperacao").addEventListener("change",()=>renderizar());
+document.getElementById("dataOperacao").value=hojeISO();
+atualizarDiasOperacao();
+renderizar();
+</script>
+</body>
+</html>
