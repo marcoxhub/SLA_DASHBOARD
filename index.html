@@ -121,15 +121,15 @@ tr:hover td{background:#f8fafc}
 <div class="field"><label>Data da Operação</label><input type="date" id="dataOperacao" required></div>
 <div class="field"><label>Tipo de Frete</label><select id="frete" required><option value="">Selecione</option><option value="CIF">CIF</option><option value="FOB">FOB</option></select></div>
 <div class="field"><label>Origem</label><input id="origem" required></div>
-<div class="field"><label>Destino(Cliente)</label><input id="destino" required></div>
+<div class="field"><label>Destino</label><input id="destino" required></div>
 <div class="field"><label>UF Destino</label><select id="ufDestino" required><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
 <div class="field"><label>Placa</label><input id="placa" placeholder="ABC1D23"></div>
 <div class="field"><label>Motorista</label><input id="motorista"></div>
 <div class="field"><label>Data de Disponibilidade</label><input type="date" id="disponibilidade" required></div>
 <div class="field"><label>Data Prevista de Carregamento</label><input type="date" id="prevCarga"></div>
 <div class="field"><label>Data Real do Carregamento</label><input type="date" id="realCarga"></div>
-<div class="field"><label>Volume Disponível (toneladas)</label><input type="number" id="volumeDisponivel" min="0" step="0.001" required></div>
-<div class="field"><label>Volume Carregado (toneladas)</label><input type="number" id="volumeCarregado" min="0" step="0.001" value=""></div>
+<div class="field"><label>Volume Disponível (t)</label><input type="number" id="volumeDisponivel" min="0" step="0.001" required></div>
+<div class="field"><label>Volume Carregado (t)</label><input type="number" id="volumeCarregado" min="0" step="0.001" value="0"></div>
 <div class="field"><label>Data Prevista de Entrega</label><input type="date" id="prevEntrega"></div>
 <div class="field"><label>Data Real de Entrega</label><input type="date" id="realEntrega"></div>
 </div>
@@ -311,6 +311,17 @@ const ITENS_POR_PAGINA=5;
 let paginaAtual=1;
 let fretes=carregarDados();
 
+// Mantém todos os campos de texto do cadastro em CAIXA ALTA.
+document.querySelectorAll('#freteForm input:not([type="hidden"]):not([type="date"]):not([type="number"])').forEach(campo=>{
+  campo.style.textTransform="uppercase";
+  campo.addEventListener("input",function(){
+    const inicio=this.selectionStart;
+    const fim=this.selectionEnd;
+    this.value=this.value.toLocaleUpperCase("pt-BR");
+    if(inicio!==null&&fim!==null)this.setSelectionRange(inicio,fim);
+  });
+});
+
 function carregarDados(){
   try{
     const dados=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
@@ -375,11 +386,11 @@ document.getElementById("freteForm").addEventListener("submit",function(e){
     id:id||gerarId(),
     dataOperacao:valor("dataOperacao"),
     frete:valor("frete"),
-    origem:valor("origem"),
-    destino:valor("destino"),
+    origem:valor("origem").toLocaleUpperCase("pt-BR"),
+    destino:valor("destino").toLocaleUpperCase("pt-BR"),
     ufDestino:valor("ufDestino"),
     placa:valor("placa").toUpperCase(),
-    motorista:valor("motorista"),
+    motorista:valor("motorista").toLocaleUpperCase("pt-BR"),
     disponibilidade:valor("disponibilidade"),
     prevCarga:valor("prevCarga"),
     realCarga:valor("realCarga"),
