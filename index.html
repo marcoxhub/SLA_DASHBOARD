@@ -131,6 +131,7 @@ tr:hover td{background:#f8fafc}
 <div class="grid">
 <div class="field"><label>Data da operação</label><input type="date" id="filtroDataOperacao"></div>
 <div class="field"><label>Placa</label><input id="filtroPlaca" placeholder="Digite a placa"></div>
+<div class="field"><label>Filtrar por ano da operação</label><select id="filtroAnoOperacao"><option value="">Todos os anos</option></select></div>
 </div>
 <div class="field" style="margin-top:15px"><label>Filtrar por mês da operação</label></div>
 <div class="month-tabs" id="filtroMesTabs">
@@ -413,6 +414,14 @@ function atualizarDiasOperacao(){
   const dias=[...new Set(fretes.map(f=>f.dataOperacao||f.realCarga||f.disponibilidade).filter(Boolean))].sort().reverse();
   select.innerHTML='<option value="">Todas as datas</option>'+dias.map(d=>`<option value="${d}">${dataBR(d)}</option>`).join("");
   select.value=dias.includes(atual)?atual:"";
+
+  const anoSelect=document.getElementById("filtroAnoOperacao");
+  if(anoSelect){
+    const anoAtual=anoSelect.value;
+    const anos=[...new Set(fretes.map(f=>f.dataOperacao||f.realCarga||f.disponibilidade).filter(Boolean).map(d=>d.slice(0,4)).filter(a=>/^\d{4}$/.test(a)))].sort((a,b)=>b.localeCompare(a));
+    anoSelect.innerHTML='<option value="">Todos os anos</option>'+anos.map(a=>`<option value="${a}">${a}</option>`).join("");
+    anoSelect.value=anos.includes(anoAtual)?anoAtual:"";
+  }
 }
 let mesSelecionado="";
 function selecionarMes(mes){
@@ -422,10 +431,12 @@ function selecionarMes(mes){
 }
 function filtrados(){
   const dataConsulta=valor("filtroDataOperacao");
+  const anoConsulta=valor("filtroAnoOperacao");
   const placa=valor("filtroPlaca").toUpperCase();
   return fretes.filter(f=>{
     const dataOp=f.dataOperacao||f.realCarga||f.disponibilidade;
     return (!dataConsulta||dataOp===dataConsulta)&&
+      (!anoConsulta||(dataOp||"").slice(0,4)===anoConsulta)&&
       (!mesSelecionado||(dataOp||"").slice(5,7)===mesSelecionado)&&
       (!placa||String(f.placa||"").toUpperCase().includes(placa));
   });
@@ -434,6 +445,7 @@ function aplicarFiltros(){paginaAtual=1;renderizar()}
 function limparFiltros(){
   document.getElementById("filtroDataOperacao").value="";
   document.getElementById("filtroPlaca").value="";
+  document.getElementById("filtroAnoOperacao").value="";
   mesSelecionado="";
   document.querySelectorAll("#filtroMesTabs .month-tab").forEach(btn=>btn.classList.toggle("active",btn.dataset.mes===""));
   paginaAtual=1;renderizar();
@@ -991,6 +1003,7 @@ async function baixarFlashImagem(){
 
 /* INICIALIZAÇÃO */
 document.getElementById("filtroDataOperacao").addEventListener("change",aplicarFiltros);
+document.getElementById("filtroAnoOperacao").addEventListener("change",aplicarFiltros);
 document.getElementById("filtroPlaca").addEventListener("input",()=>{paginaAtual=1;renderizar()});
 document.querySelectorAll("#filtroMesTabs .month-tab").forEach(btn=>btn.addEventListener("click",()=>selecionarMes(btn.dataset.mes)));
 document.getElementById("filtroDiaOperacao").addEventListener("change",()=>renderizar());
