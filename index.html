@@ -268,10 +268,10 @@ tr:hover td{background:#f8fafc}
 <p>Classificação dos atrasos por quantidade de dias.</p>
 <canvas id="graficoAtrasos" width="700" height="340"></canvas>
 </div>
-<div class="chart-box chart-wide">
-<h3>8. Evolução do SLA ao Longo do Tempo</h3>
-<p>Percentual diário de carregamentos e entregas realizados no prazo.</p>
-<canvas id="graficoEvolucaoSLA" width="1200" height="340"></canvas>
+<div class="chart-box">
+<h3>8. Ranking de Fretes com Maior Volume Carregado</h3>
+<p>Os 10 fretes com maior volume efetivamente carregado (toneladas).</p>
+<canvas id="graficoRankingFretes" width="700" height="340"></canvas>
 </div>
 </div>
 </section>
@@ -646,16 +646,17 @@ function desenharBarras(id,categorias,series){
     ctx.fillStyle="#64748b";ctx.font="18px Arial";ctx.textAlign="center";
     ctx.fillText("Sem dados para apresentar",w/2,h/2);return;
   }
-  const left=65,right=20,top=30,bottom=75;
+  const left=65,right=20,top=46,bottom=75;
   const plotW=w-left-right,plotH=h-top-bottom;
   const max=Math.max(1,...series.flatMap(s=>s.valores));
   const escala=max*1.15;
   ctx.font="12px Arial";ctx.textAlign="right";ctx.fillStyle="#64748b";
+  const ocultarEscalaVertical = ["graficoDia","graficoPrevistoRealizado","graficoVolume","graficoAtrasos"].includes(id);
   for(let i=0;i<=4;i++){
     const y=top+plotH-i*plotH/4;
     const val=escala*i/4;
     ctx.strokeStyle="#e8edf3";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
-    ctx.fillText(val.toFixed(0),left-9,y+4);
+    if(!ocultarEscalaVertical) ctx.fillText(val.toFixed(0),left-9,y+4);
   }
   const grupo=plotW/categorias.length;
   const largura=Math.min(35,grupo/(series.length+1));
@@ -665,7 +666,17 @@ function desenharBarras(id,categorias,series){
       const bh=v/escala*plotH;
       const x=left+i*grupo+grupo/2+(j-(series.length-1)/2)*largura-largura/2;
       ctx.fillStyle=s.cor||CORES[j%CORES.length];
-      ctx.fillRect(x,top+plotH-bh,largura-3,bh);
+      const yBar=top+plotH-bh;
+      ctx.fillRect(x,yBar,largura-3,bh);
+      // Valor exibido acima de cada barra para leitura direta dos indicadores.
+      ctx.save();
+      ctx.fillStyle="#334155";
+      ctx.font="bold 12px Arial";
+      ctx.textAlign="center";
+      ctx.textBaseline="bottom";
+      const rotulo=Number.isInteger(v)?String(v):v.toLocaleString("pt-BR",{maximumFractionDigits:1});
+      ctx.fillText(rotulo,x+(largura-3)/2,Math.max(13,yBar-5));
+      ctx.restore();
     });
     ctx.save();ctx.translate(left+i*grupo+grupo/2,h-bottom+12);
     ctx.rotate(-Math.PI/5);ctx.textAlign="right";ctx.fillStyle="#475569";ctx.font="11px Arial";
@@ -695,10 +706,10 @@ function desenharBarrasHorizontais(id,categorias,valores){
     const largura=(w-left-right)*(valores[i]/max);
     ctx.fillStyle="#475569";ctx.textAlign="right";
     ctx.fillText(cat,left-10,y+linha*.62);
-    ctx.fillStyle=CORES[i%CORES.length];
+    ctx.fillStyle="#64748b";
     ctx.fillRect(left,y+5,largura,Math.max(12,linha-10));
     ctx.fillStyle="#263445";ctx.textAlign="left";
-    ctx.fillText(String(valores[i]),left+largura+7,y+linha*.62);
+    ctx.fillText(Number(valores[i]).toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:2}),left+largura+7,y+linha*.62);
   });
 }
 function desenharLinha(id,categorias,series){
@@ -767,15 +778,15 @@ function atualizarGraficos(lista){
   const previstos=datasExibidas.map(d=>lista.filter(f=>f.prevCarga===d).length);
   const realizados=datasExibidas.map(d=>lista.filter(f=>f.realCarga===d).length);
   desenharBarras("graficoPrevistoRealizado",rotulos,[
-    {nome:"Previstos",valores:previstos,cor:"#d97706"},
-    {nome:"Realizados",valores:realizados,cor:"#16834a"}
+    {nome:"Previstos",valores:previstos,cor:"#64748b"},
+    {nome:"Realizados",valores:realizados,cor:"#64748b"}
   ]);
 
   const volDisp=datasExibidas.map(d=>lista.filter(f=>(f.dataOperacao||f.realCarga||f.disponibilidade)===d).reduce((s,f)=>s+numero(f.volumeDisponivel)/1000,0));
   const volCar=datasExibidas.map(d=>lista.filter(f=>(f.dataOperacao||f.realCarga||f.disponibilidade)===d).reduce((s,f)=>s+numero(f.volumeCarregado)/1000,0));
   desenharBarras("graficoVolume",rotulos,[
-    {nome:"Disponível (t)",valores:volDisp,cor:"#1d4e89"},
-    {nome:"Carregado (t)",valores:volCar,cor:"#16834a"}
+    {nome:"Disponível (t)",valores:volDisp,cor:"#64748b"},
+    {nome:"Carregado (t)",valores:volCar,cor:"#64748b"}
   ]);
 
   const porUF={};
@@ -806,23 +817,17 @@ function atualizarGraficos(lista){
     {nome:"Fretes atrasados",valores:Object.values(faixas),cor:"#c0392b"}
   ]);
 
-  const datasSLA=[...new Set([
-    ...lista.filter(f=>f.realCarga&&f.prevCarga).map(f=>f.realCarga),
-    ...lista.filter(f=>f.realEntrega&&f.prevEntrega).map(f=>f.realEntrega)
-  ])].sort().slice(-12);
-
-  const slaCarga=datasSLA.map(d=>{
-    const itens=lista.filter(f=>f.realCarga===d&&f.prevCarga);
-    return itens.length?itens.filter(f=>f.realCarga<=f.prevCarga).length/itens.length*100:null;
+  // Ranking dos 10 fretes com maior volume carregado, consolidado por identificação do frete.
+  const volumePorFrete={};
+  lista.forEach(f=>{
+    const identificacao=String(f.frete||"Não informado").trim()||"Não informado";
+    volumePorFrete[identificacao]=(volumePorFrete[identificacao]||0)+numero(f.volumeCarregado)/1000;
   });
-  const slaEntrega=datasSLA.map(d=>{
-    const itens=lista.filter(f=>f.realEntrega===d&&f.prevEntrega);
-    return itens.length?itens.filter(f=>f.realEntrega<=f.prevEntrega).length/itens.length*100:null;
-  });
-  desenharLinha("graficoEvolucaoSLA",datasSLA.map(dataBR),[
-    {nome:"SLA Carregamento",valores:slaCarga,cor:"#1d4e89"},
-    {nome:"SLA Entrega",valores:slaEntrega,cor:"#16834a"}
-  ]);
+  const rankingFretes=Object.entries(volumePorFrete)
+    .filter(([nome,volume])=>volume>0)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,10);
+  desenharBarrasHorizontais("graficoRankingFretes",rankingFretes.map(x=>x[0]),rankingFretes.map(x=>Number(x[1].toFixed(2))));
 
   const dia=valor("filtroDiaOperacao");
   const base=dia?fretes.filter(f=>(f.dataOperacao||f.realCarga||f.disponibilidade)===dia):fretes;
