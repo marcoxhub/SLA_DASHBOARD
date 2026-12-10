@@ -1004,7 +1004,7 @@ function gerarFlash(lista,k){
   else recomendacoes.push("Monitorar a evolução das entregas e confirmar a previsão de chegada dos fretes ainda em trânsito.");
   if(semPrevCarga>0||semPrevEntrega>0)recomendacoes.push(`Regularizar os registros sem previsão: ${semPrevCarga} de carregamento(s) e ${semPrevEntrega} de entrega(s), evitando operações sem prazo definido.`);
   else recomendacoes.push("Manter as datas previstas de carregamento e entrega preenchidas e atualizadas para garantir a confiabilidade dos indicadores.");
-  if(k.diferenca>0)recomendacoes.push(`Acompanhar as ${formatar(k.diferenca/1000)}.`);
+  if(k.diferenca>0)recomendacoes.push
   else recomendacoes.push("Conferir o volume disponível versus o carregado e manter a conciliação dos dados antes do fechamento da operação.");
   if(k.slaCarga<95||k.slaEntrega<95)recomendacoes.push(`Estabelecer plano de recuperação do SLA, acompanhando diariamente os resultados de carregamento (${k.slaCarga.toFixed(1)}%) e entrega (${k.slaEntrega.toFixed(1)}%).`);
   else recomendacoes.push(`Preservar o nível de serviço atual (${k.slaCarga.toFixed(1)}% no carregamento e ${k.slaEntrega.toFixed(1)}% na entrega), investigando desvios pontuais para evitar reincidências.`);
