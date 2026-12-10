@@ -11,9 +11,11 @@
 *{box-sizing:border-box}
 body{margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(rgba(242,245,249,.91),rgba(242,245,249,.91)),url("https://files.inhire.app/og-images/grupolos.png") center center/cover fixed no-repeat;color:var(--texto)}
 .container{max-width:1700px;margin:auto}
-header{background:linear-gradient(120deg,#102d50,#1e548c);color:white;padding:25px;border-radius:14px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+header{background:linear-gradient(120deg,rgba(16,45,80,.88),rgba(30,84,140,.82)),url("https://grupolos.com.br/wp-content/uploads/2023/01/og-image.jpg") center center/cover no-repeat;color:white;padding:25px;border-radius:14px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .header-text{min-width:0}
-.header-logo{width:190px;max-width:32%;height:auto;max-height:88px;object-fit:contain;flex-shrink:0}
+.header-logo{position:fixed;z-index:50;left:0;bottom:14px;width:190px;max-width:32%;height:auto;max-height:88px;object-fit:contain;flex-shrink:0;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.22));animation:caminhaoPassando 22s linear infinite}
+@keyframes caminhaoPassando{0%{transform:translateX(-230px)}72%,100%{transform:translateX(calc(100vw + 230px))}}
+@media(prefers-reduced-motion:reduce){.header-logo{animation:none;left:auto;right:14px;bottom:14px}}
 header h1{margin:0 0 8px;font-size:25px}
 header p{margin:0;opacity:.85}
 .panel{background:white;padding:20px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 9px #142b4610}
@@ -74,8 +76,14 @@ tr:hover td{background:#f8fafc}
 .daily-note{font-size:12px;color:#64748b;margin-top:9px;line-height:1.5}
 @media(max-width:1000px){.grid,.kpis,.flash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.chart-grid{grid-template-columns:1fr}.chart-wide{grid-column:auto}}
-@media(max-width:600px){body{padding:10px}.grid,.kpis,.flash-grid{grid-template-columns:1fr}header{padding:18px;gap:12px}header h1{font-size:21px}.header-logo{width:112px;max-width:34%;max-height:62px}}
+@media(max-width:600px){body{padding:10px}.grid,.kpis,.flash-grid{grid-template-columns:1fr}header{padding:18px;gap:12px}header h1{font-size:21px}.header-logo{width:135px;max-width:40%;max-height:62px;animation-duration:19s}}
 @media print{body{background:white;padding:0}body *{visibility:hidden}#flashReport,#flashReport *{visibility:visible}#flashReport{position:absolute;left:0;top:0;width:100%;box-shadow:none;margin:0}.no-print{display:none!important}}
+
+/* Imagem institucional no rodapé */
+.footer-brand{max-width:1700px;margin:28px auto 0;padding:0 0 8px;text-align:center}
+.footer-brand img{display:block;width:min(100%,1100px);max-height:220px;height:auto;object-fit:contain;margin:0 auto;border-radius:12px;box-shadow:0 3px 14px rgba(18,52,90,.12)}
+@media(max-width:700px){.footer-brand{margin-top:18px}.footer-brand img{max-height:140px;border-radius:8px}}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
@@ -1011,7 +1019,11 @@ function exportarExcel(){
       dataBR(f.prevEntrega),dataBR(f.realEntrega),c.slaE??"",c.statusE
     ];
   });
-  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial;font-size:10pt}th{background:#12345a;color:white}th,td{border:1px solid #999;padding:6px}</style></head><body><table>${[cab,...linhas].map((linha,i)=>`<tr>${linha.map(v=>i===0?`<th>${escapar(v)}</th>`:`<td>${escapar(v)}</td>`).join("")}</tr>`).join("")}</table></body></html>`;
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial;font-size:10pt}th{background:#12345a;color:white}th,td{border:1px solid #999;padding:6px}</style></head><body><table>${[cab,...linhas].map((linha,i)=>`<tr>${linha.map(v=>i===0?`<th>${escapar(v)}</th>`:`<td>${escapar(v)}</td>`).join("")}</tr>`).join("")}</table>
+<footer class="footer-brand" aria-label="Grupo LOS Transportes">
+  <img src="https://media.licdn.com/dms/image/v2/C4D1BAQFQz05sTgEemA/company-background_10000/company-background_10000/0/1631742179309/grupolostransportes_cover?e=2147483647&v=beta&t=DCvBZ6maPH_LngWNnqy9pO_9xjGASBCEDU2k2iDdrhU" alt="Grupo LOS Transportes" loading="lazy">
+</footer>
+</body></html>`;
   const blob=new Blob(["\uFEFF",html],{type:"application/vnd.ms-excel;charset=utf-8;"});
   const url=URL.createObjectURL(blob);
   const link=document.createElement("a");
