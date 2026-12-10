@@ -52,7 +52,10 @@ tr:hover td{background:#f8fafc}
 .chart-box canvas{width:100%;height:300px;display:block}
 .chart-wide{grid-column:1/-1}
 .pagination-info{font-weight:bold;color:#475569;font-size:13px}
-.flash-title{border-bottom:2px solid #dce3ec;padding-bottom:13px;margin-bottom:17px}
+.flash-title{border-bottom:2px solid #dce3ec;padding-bottom:13px;margin-bottom:17px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.flash-title-main{min-width:0;flex:1}
+.flash-brand{width:82px;height:82px;object-fit:contain;flex:0 0 auto;opacity:.22;filter:grayscale(100%)}
+@media(max-width:600px){.flash-brand{width:58px;height:58px}.flash-title{gap:10px}}
 .flash-title h2{margin-bottom:5px}
 .flash-date{font-size:12px;color:#64748b}
 .flash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
@@ -121,7 +124,7 @@ tr:hover td{background:#f8fafc}
 <div class="field"><label>Data da Operação</label><input type="date" id="dataOperacao" required></div>
 <div class="field"><label>Tipo de Frete</label><select id="frete" required><option value="">Selecione</option><option value="CIF">CIF</option><option value="FOB">FOB</option></select></div>
 <div class="field"><label>Origem</label><input id="origem" required></div>
-<div class="field"><label>Destino(Cliente)</label><input id="destino" required></div>
+<div class="field"><label>Destino</label><input id="destino" required></div>
 <div class="field"><label>UF Destino</label><select id="ufDestino" required><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
 <div class="field"><label>Placa</label><input id="placa" placeholder="ABC1D23"></div>
 <div class="field"><label>Motorista</label><input id="motorista"></div>
@@ -129,7 +132,7 @@ tr:hover td{background:#f8fafc}
 <div class="field"><label>Data Prevista de Carregamento</label><input type="date" id="prevCarga"></div>
 <div class="field"><label>Data Real do Carregamento</label><input type="date" id="realCarga"></div>
 <div class="field"><label>Volume Disponível (t)</label><input type="number" id="volumeDisponivel" min="0" step="0.001" required></div>
-<div class="field"><label>Volume Carregado (t)</label><input type="number" id="volumeCarregado" min="0" step="0.001" value=""></div>
+<div class="field"><label>Volume Carregado (t)</label><input type="number" id="volumeCarregado" min="0" step="0.001" value="0"></div>
 <div class="field"><label>Data Prevista de Entrega</label><input type="date" id="prevEntrega"></div>
 <div class="field"><label>Data Real de Entrega</label><input type="date" id="realEntrega"></div>
 </div>
@@ -279,7 +282,7 @@ tr:hover td{background:#f8fafc}
 
 
 <section class="panel" id="flashReport">
-<div class="flash-title"><h2>FLASH REPORT | PERFORMANCE LOGÍSTICA</h2><div class="flash-date" id="flashData"></div></div>
+<div class="flash-title"><div class="flash-title-main"><h2>FLASH REPORT | PERFORMANCE LOGÍSTICA</h2><div class="flash-date" id="flashData"></div></div><img class="flash-brand" src="https://media.licdn.com/dms/image/v2/D4D0BAQFsL_Gt5RG5vQ/company-logo_200_200/company-logo_200_200/0/1701440111296/grupolostransportes_logo?e=2147483647&amp;v=beta&amp;t=_p5sAUwU99L4WWdY2L-eJtfvCqJXqsfSfqJS_FwvvcM" alt="Logo do Grupo LOS"></div>
 <div class="flash-grid">
 <div class="flash-card"><small>Total de fretes</small><strong id="frTotal">0</strong></div>
 <div class="flash-card"><small>SLA de carregamento</small><strong id="frCarga">0%</strong></div>
@@ -1000,11 +1003,11 @@ function gerarFlash(lista,k){
   const recomendacoes=[];
   if(atrasosCarga>0)recomendacoes.push(`Priorizar os ${atrasosCarga} carregamento(s) atrasado(s), confirmar a disponibilidade do veículo e reprogramar a operação com a equipe responsável.`);
   else recomendacoes.push("Manter o acompanhamento das janelas de carregamento e validar diariamente se as datas previstas continuam viáveis.");
-  if(atrasosEntrega>0)recomendacoes.push(`Atuar nos ${atrasosEntrega} frete(s) com entrega atrasada, cobrando previsão atualizada do motorista e comunicando os destinos afetados.`);
+  if(atrasosEntrega>0)recomendacoes.push(`Atuar nos ${atrasosEntrega} frete(s) com entrega atrasada, cobrando previsão atualizada do motorista/transportadora e comunicando os destinos afetados.`);
   else recomendacoes.push("Monitorar a evolução das entregas e confirmar a previsão de chegada dos fretes ainda em trânsito.");
   if(semPrevCarga>0||semPrevEntrega>0)recomendacoes.push(`Regularizar os registros sem previsão: ${semPrevCarga} de carregamento(s) e ${semPrevEntrega} de entrega(s), evitando operações sem prazo definido.`);
   else recomendacoes.push("Manter as datas previstas de carregamento e entrega preenchidas e atualizadas para garantir a confiabilidade dos indicadores.");
-  if(k.diferenca>0)recomendacoes.push
+  if(k.diferenca>0)recomendacoes.push(`Acompanhar as ${formatar(k.diferenca/1000)} toneladas ainda não carregadas, confrontando volume disponível, programação e capacidade dos veículos.`);
   else recomendacoes.push("Conferir o volume disponível versus o carregado e manter a conciliação dos dados antes do fechamento da operação.");
   if(k.slaCarga<95||k.slaEntrega<95)recomendacoes.push(`Estabelecer plano de recuperação do SLA, acompanhando diariamente os resultados de carregamento (${k.slaCarga.toFixed(1)}%) e entrega (${k.slaEntrega.toFixed(1)}%).`);
   else recomendacoes.push(`Preservar o nível de serviço atual (${k.slaCarga.toFixed(1)}% no carregamento e ${k.slaEntrega.toFixed(1)}% na entrega), investigando desvios pontuais para evitar reincidências.`);
