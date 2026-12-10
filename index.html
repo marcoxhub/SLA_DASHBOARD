@@ -1000,7 +1000,7 @@ function gerarFlash(lista,k){
   const recomendacoes=[];
   if(atrasosCarga>0)recomendacoes.push(`Priorizar os ${atrasosCarga} carregamento(s) atrasado(s), confirmar a disponibilidade do veículo e reprogramar a operação com a equipe responsável.`);
   else recomendacoes.push("Manter o acompanhamento das janelas de carregamento e validar diariamente se as datas previstas continuam viáveis.");
-  if(atrasosEntrega>0)recomendacoes.push(`Atuar nos ${atrasosEntrega} frete(s) com entrega atrasada, cobrando previsão atualizada do motorista/transportadora e comunicando os destinos afetados.`);
+  if(atrasosEntrega>0)recomendacoes.push(`Atuar nos ${atrasosEntrega} frete(s) com entrega atrasada, cobrando previsão atualizada do motorista e comunicando os destinos afetados.`);
   else recomendacoes.push("Monitorar a evolução das entregas e confirmar a previsão de chegada dos fretes ainda em trânsito.");
   if(semPrevCarga>0||semPrevEntrega>0)recomendacoes.push(`Regularizar os registros sem previsão: ${semPrevCarga} de carregamento(s) e ${semPrevEntrega} de entrega(s), evitando operações sem prazo definido.`);
   else recomendacoes.push("Manter as datas previstas de carregamento e entrega preenchidas e atualizadas para garantir a confiabilidade dos indicadores.");
