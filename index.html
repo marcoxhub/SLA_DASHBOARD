@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -52,28 +51,31 @@ tr:hover td{background:#f8fafc}
 .chart-box canvas{width:100%;height:300px;display:block}
 .chart-wide{grid-column:1/-1}
 .pagination-info{font-weight:bold;color:#475569;font-size:13px}
-.flash-title{border-bottom:2px solid #dce3ec;padding-bottom:13px;margin-bottom:17px;display:flex;align-items:center;justify-content:space-between;gap:18px}
-.flash-title-main{min-width:0;flex:1}
-.flash-brand{width:82px;height:82px;object-fit:contain;flex:0 0 auto;opacity:.22;filter:grayscale(100%)}
-@media(max-width:600px){.flash-brand{width:58px;height:58px}.flash-title{gap:10px}}
-.flash-title h2{margin-bottom:5px}
-.flash-date{font-size:12px;color:#64748b}
-.flash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
-.flash-card{background:#f1f5f9;padding:13px;border-radius:8px;border-left:3px solid var(--azul2)}
-.flash-card small{display:block;color:#64748b;font-size:11px;margin-bottom:7px}
-.flash-card strong{font-size:20px;color:var(--azul)}
-.flash-section{margin:17px 0}
-.flash-section h3{color:var(--azul);font-size:14px;margin-bottom:8px}
-.flash-section p,.flash-section li{font-size:13px;line-height:1.6}
-.flash-section ul{padding-left:20px}
-.flash-critical{background:#fff7ed;border-left:4px solid #ea580c;padding:12px;border-radius:7px}
-.flash-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.flash-chart{border:1px solid var(--borda);border-radius:9px;padding:12px;min-width:0}
-.flash-chart h4{margin:0 0 8px;color:var(--azul);font-size:13px}
-.flash-chart canvas{width:100%;height:230px;display:block}
-.flash-recommendations{padding-left:22px}
-.flash-recommendations li{margin:8px 0}
-@media(max-width:700px){.flash-chart-grid{grid-template-columns:1fr}}
+.flash-title{position:relative;overflow:hidden;background:linear-gradient(115deg,#102d50 0%,#1d4e89 72%,#2e659b 100%);color:#fff;padding:22px 24px;border-radius:12px;margin:-20px -20px 18px;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:116px}
+.flash-title:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:28px;top:-95px;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 46px rgba(255,255,255,.025)}
+.flash-title-main{min-width:0;flex:1;position:relative;z-index:1}
+.flash-brand{width:86px;height:86px;object-fit:contain;flex:0 0 auto;opacity:.96;filter:none;position:relative;z-index:1}
+@media(max-width:600px){.flash-brand{width:58px;height:58px}.flash-title{gap:10px;padding:16px;margin:-20px -20px 16px}}
+.flash-title h2{margin:0 0 7px;color:#fff;font-size:21px;letter-spacing:.5px}
+.flash-subtitle{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:#dbeafe;font-weight:700}
+.flash-date{font-size:11px;color:#e2e8f0;margin-top:9px}
+.flash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:21px}
+.flash-card{position:relative;background:#f8fafc;padding:14px 14px 13px;border:1px solid #e5eaf1;border-radius:9px;border-top:3px solid var(--azul2);min-height:82px}
+.flash-card small{display:block;color:#64748b;font-size:10px;font-weight:700;letter-spacing:.45px;text-transform:uppercase;margin-bottom:9px}
+.flash-card strong{font-size:22px;color:var(--azul);font-variant-numeric:tabular-nums}
+.flash-card:nth-child(2),.flash-card:nth-child(3),.flash-card:nth-child(4){background:#f8fafc}
+.flash-card:nth-child(2){border-top-color:#16834a}.flash-card:nth-child(3){border-top-color:#1d4e89}.flash-card:nth-child(4){border-top-color:#d97706}
+.flash-section{margin:20px 0}
+.flash-section h3{color:var(--azul);font-size:13px;margin:0 0 10px;padding-bottom:7px;border-bottom:1px solid #e8edf3;text-transform:uppercase;letter-spacing:.45px}
+.flash-section p,.flash-section li{font-size:12px;line-height:1.65;color:#334155}
+.flash-section ul{padding-left:19px;margin:7px 0}
+.flash-executive{background:#f1f6fb;border:1px solid #dce7f2;border-left:4px solid #1d4e89;border-radius:9px;padding:14px 16px}
+.flash-critical{background:#fff8ed;border:1px solid #f5dfbd;border-left:4px solid #d97706;padding:13px 15px;border-radius:8px}
+.flash-recommendations{padding-left:22px;counter-reset:recomendacao}
+.flash-recommendations li{margin:9px 0;padding-left:3px}
+.flash-footer{border-top:1px solid #e2e8f0;margin-top:22px;padding-top:10px;display:flex;justify-content:space-between;gap:12px;color:#64748b;font-size:9px}
+@media(max-width:700px){.flash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.flash-footer{flex-direction:column}}
+@media print{.flash-title{print-color-adjust:exact;-webkit-print-color-adjust:exact}.flash-card,.flash-critical,.flash-executive{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .daily-bar{display:flex;gap:14px;align-items:end;flex-wrap:wrap}
 .daily-bar .field{min-width:220px;flex:1}
 .daily-note{font-size:12px;color:#64748b;margin-top:9px;line-height:1.5}
@@ -282,7 +284,7 @@ tr:hover td{background:#f8fafc}
 
 
 <section class="panel" id="flashReport">
-<div class="flash-title"><div class="flash-title-main"><h2>FLASH REPORT | PERFORMANCE LOGÍSTICA</h2><div class="flash-date" id="flashData"></div></div><img class="flash-brand" src="https://media.licdn.com/dms/image/v2/D4D0BAQFsL_Gt5RG5vQ/company-logo_200_200/company-logo_200_200/0/1701440111296/grupolostransportes_logo?e=2147483647&amp;v=beta&amp;t=_p5sAUwU99L4WWdY2L-eJtfvCqJXqsfSfqJS_FwvvcM" alt="Logo do Grupo LOS"></div>
+<div class="flash-title"><div class="flash-title-main"><div class="flash-subtitle">Grupo LOS • Gestão de Operações</div><h2>FLASH REPORT | PERFORMANCE LOGÍSTICA</h2><div class="flash-date" id="flashData"></div></div><img class="flash-brand" src="data:image/png;base64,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" alt="Logo do Grupo LOS"></div>
 <div class="flash-grid">
 <div class="flash-card"><small>Total de fretes</small><strong id="frTotal">0</strong></div>
 <div class="flash-card"><small>SLA de carregamento</small><strong id="frCarga">0%</strong></div>
@@ -293,11 +295,11 @@ tr:hover td{background:#f8fafc}
 <div class="flash-card"><small>Diferença de volume</small><strong id="frDiferenca">0 t</strong></div>
 <div class="flash-card"><small>Fretes em aberto</small><strong id="frAberto">0</strong></div>
 </div>
-<div class="flash-section"><h3>1. Análise Executiva</h3><p id="frAnalise"></p></div>
+<div class="flash-section"><h3>1. Síntese Executiva</h3><div class="flash-executive"><p id="frAnalise"></p></div></div>
 <div class="flash-section"><h3>2. Desempenho Operacional</h3><ul id="frDesempenho"></ul></div>
 <div class="flash-section"><h3>3. Pontos de Atenção</h3><div class="flash-critical"><ul id="frAtencao"></ul></div></div>
 <div class="flash-section"><h3>4. Recomendações Operacionais</h3><ol class="flash-recommendations" id="frRecomendacoes"></ol></div>
-<div class="flash-section"><p style="font-size:10px;color:#64748b">Relatório gerado automaticamente com base nos registros e filtros aplicados no dashboard.</p></div>
+<div class="flash-footer"><span>Fonte: base operacional do dashboard • Indicadores conforme filtros aplicados</span><span>Uso gerencial | Grupo LOS</span></div>
 </section>
 
 <div class="actions no-print">
@@ -1007,7 +1009,7 @@ function gerarFlash(lista,k){
   else recomendacoes.push("Monitorar a evolução das entregas e confirmar a previsão de chegada dos fretes ainda em trânsito.");
   if(semPrevCarga>0||semPrevEntrega>0)recomendacoes.push(`Regularizar os registros sem previsão: ${semPrevCarga} de carregamento(s) e ${semPrevEntrega} de entrega(s), evitando operações sem prazo definido.`);
   else recomendacoes.push("Manter as datas previstas de carregamento e entrega preenchidas e atualizadas para garantir a confiabilidade dos indicadores.");
-  if(k.diferenca>0)recomendacoes.push();
+  if(k.diferenca>0)recomendacoes.push(`Acompanhar as ${formatar(k.diferenca/1000)} toneladas ainda não carregadas, confrontando volume disponível, programação e capacidade dos veículos.`);
   else recomendacoes.push("Conferir o volume disponível versus o carregado e manter a conciliação dos dados antes do fechamento da operação.");
   if(k.slaCarga<95||k.slaEntrega<95)recomendacoes.push(`Estabelecer plano de recuperação do SLA, acompanhando diariamente os resultados de carregamento (${k.slaCarga.toFixed(1)}%) e entrega (${k.slaEntrega.toFixed(1)}%).`);
   else recomendacoes.push(`Preservar o nível de serviço atual (${k.slaCarga.toFixed(1)}% no carregamento e ${k.slaEntrega.toFixed(1)}% na entrega), investigando desvios pontuais para evitar reincidências.`);
