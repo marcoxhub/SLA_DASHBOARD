@@ -205,6 +205,23 @@ tr:hover td{background:#f8fafc}
 </div>
 </section>
 
+<section class="panel" id="indicadoresAvancados">
+<h2>Indicadores Avançados da Operação</h2>
+<div class="kpis">
+<div class="kpi"><small>Aderência à programação</small><strong id="indAderencia">0%</strong></div>
+<div class="kpi"><small>Tempo médio disponibilidade → carregamento</small><strong id="indTempoMedio">0 dias</strong></div>
+<div class="kpi"><small>Volume pendente de carregamento</small><strong id="indVolumePendente">0 t</strong></div>
+<div class="kpi"><small>Cargas pendentes</small><strong id="indQtdPendente">0</strong></div>
+</div>
+<div class="chart-grid" style="margin-top:18px">
+<div class="chart-box"><h3>Ranking de atrasos por frete</h3><p>Ordenado pelo total de dias de atraso.</p><div class="table-wrap"><table><thead><tr><th>Frete</th><th>Cargas atrasadas</th><th>Dias de atraso</th><th>Média</th></tr></thead><tbody id="rankingAtrasosFrete"></tbody></table></div></div>
+<div class="chart-box"><h3>Ranking de atrasos por destino</h3><p>Destinos com maior impacto de atraso.</p><div class="table-wrap"><table><thead><tr><th>Destino</th><th>Cargas atrasadas</th><th>Dias de atraso</th><th>Média</th></tr></thead><tbody id="rankingAtrasosDestino"></tbody></table></div></div>
+<div class="chart-box"><h3>Envelhecimento das cargas pendentes</h3><p>Tempo desde a disponibilidade até hoje.</p><div class="table-wrap"><table><thead><tr><th>Faixa de idade</th><th>Quantidade</th><th>Volume pendente (t)</th></tr></thead><tbody id="envelhecimentoPendentes"></tbody></table></div></div>
+<div class="chart-box"><h3>Produtividade por placa</h3><p>Volume carregado e quantidade de operações concluídas.</p><div class="table-wrap"><table><thead><tr><th>Placa</th><th>Carregamentos</th><th>Volume (t)</th></tr></thead><tbody id="produtividadePlaca"></tbody></table></div></div>
+<div class="chart-box chart-wide"><h3>Comparativo de volume disponível x carregado</h3><p>Consolidado dos registros filtrados.</p><div class="table-wrap"><table><thead><tr><th>Volume disponível (t)</th><th>Volume carregado (t)</th><th>Volume pendente (t)</th><th>% atendimento</th></tr></thead><tbody id="comparativoVolumes"></tbody></table></div><div id="barraComparativoVolume" style="height:14px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:12px"><div id="barraVolumeCarregado" style="height:100%;width:0%;background:#16845b;border-radius:20px"></div></div></div>
+</div>
+</section>
+
 <section class="panel">
 <h2>Análise Gráfica de Desempenho Logístico</h2>
 <div class="chart-grid">
@@ -268,12 +285,7 @@ tr:hover td{background:#f8fafc}
 <div class="flash-section"><h3>1. Análise Executiva</h3><p id="frAnalise"></p></div>
 <div class="flash-section"><h3>2. Desempenho Operacional</h3><ul id="frDesempenho"></ul></div>
 <div class="flash-section"><h3>3. Pontos de Atenção</h3><div class="flash-critical"><ul id="frAtencao"></ul></div></div>
-<div class="flash-section"><h3>4. Indicadores de SLA</h3>
-<div class="flash-chart-grid">
-<div class="flash-chart"><h4>SLA de Carregamento</h4><canvas id="frGraficoCarga" width="700" height="300"></canvas></div>
-<div class="flash-chart"><h4>SLA de Entrega</h4><canvas id="frGraficoEntrega" width="700" height="300"></canvas></div>
-</div></div>
-<div class="flash-section"><h3>5. Recomendações Operacionais</h3><ol class="flash-recommendations" id="frRecomendacoes"></ol></div>
+<div class="flash-section"><h3>4. Recomendações Operacionais</h3><ol class="flash-recommendations" id="frRecomendacoes"></ol></div>
 <div class="flash-section"><p style="font-size:10px;color:#64748b">Relatório gerado automaticamente com base nos registros e filtros aplicados no dashboard.</p></div>
 </section>
 
@@ -805,6 +817,61 @@ function badge(status){
   const classe={"No prazo":"no-prazo","Atrasado":"atrasado","Pendente":"pendente","Sem previsão":"sem-previsao"}[status]||"sem-previsao";
   return `<span class="status ${classe}">${status}</span>`;
 }
+function atualizarIndicadoresAvancados(lista){
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  const carregamentosComPrevisao=lista.filter(f=>f.prevCarga&&f.realCarga);
+  const aderentes=carregamentosComPrevisao.filter(f=>f.realCarga<=f.prevCarga).length;
+  const aderencia=carregamentosComPrevisao.length?aderentes/carregamentosComPrevisao.length*100:0;
+  const tempos=lista.map(f=>diasEntre(f.disponibilidade,f.realCarga)).filter(v=>v!==null&&v>=0);
+  const tempoMedio=tempos.length?tempos.reduce((a,b)=>a+b,0)/tempos.length:0;
+  const pendentes=lista.filter(f=>!f.realCarga);
+  const volumePendente=lista.reduce((s,f)=>s+Math.max(0,numero(f.volumeDisponivel)-numero(f.volumeCarregado)),0);
+  set('indAderencia',aderencia.toFixed(1)+'%');
+  set('indTempoMedio',tempoMedio.toFixed(1)+' dias');
+  set('indVolumePendente',formatar(volumePendente/1000)+' t');
+  set('indQtdPendente',pendentes.length);
+
+  function ranking(chave){
+    const mapa={};
+    lista.forEach(f=>{
+      if(!f.realCarga||!f.prevCarga||f.realCarga<=f.prevCarga)return;
+      const dias=diasEntre(f.prevCarga,f.realCarga);if(!(dias>0))return;
+      const nome=String(f[chave]||'Não informado').trim()||'Não informado';
+      if(!mapa[nome])mapa[nome]={qtd:0,dias:0};
+      mapa[nome].qtd++;mapa[nome].dias+=dias;
+    });
+    return Object.entries(mapa).sort((a,b)=>b[1].dias-a[1].dias||b[1].qtd-a[1].qtd);
+  }
+  function linhasRanking(id,dados){
+    const el=document.getElementById(id);if(!el)return;
+    el.innerHTML=dados.length?dados.slice(0,10).map(([nome,v])=>`<tr><td>${escapar(nome)}</td><td>${v.qtd}</td><td>${v.dias} dias</td><td>${(v.dias/v.qtd).toFixed(1)} dias</td></tr>`).join(''):'<tr><td colspan="4">Sem atrasos no período.</td></tr>';
+  }
+  linhasRanking('rankingAtrasosFrete',ranking('frete'));
+  linhasRanking('rankingAtrasosDestino',ranking('destino'));
+
+  const faixas=[['0 a 2 dias',0,2],['3 a 5 dias',3,5],['6 a 10 dias',6,10],['Mais de 10 dias',11,Infinity]];
+  const aging=faixas.map(([nome,min,max])=>{
+    const grupo=pendentes.filter(f=>{const d=Math.max(0,diasEntre(f.disponibilidade,hojeISO())??0);return d>=min&&d<=max;});
+    return `<tr><td>${nome}</td><td>${grupo.length}</td><td>${formatar(grupo.reduce((s,f)=>s+Math.max(0,numero(f.volumeDisponivel)-numero(f.volumeCarregado)),0)/1000)}</td></tr>`;
+  }).join('');
+  document.getElementById('envelhecimentoPendentes').innerHTML=aging;
+
+  const placas={};
+  lista.filter(f=>f.realCarga).forEach(f=>{
+    const placa=String(f.placa||'Não informada').trim()||'Não informada';
+    if(!placas[placa])placas[placa]={qtd:0,volume:0};
+    placas[placa].qtd++;placas[placa].volume+=numero(f.volumeCarregado);
+  });
+  const rankingPlacas=Object.entries(placas).sort((a,b)=>b[1].volume-a[1].volume);
+  document.getElementById('produtividadePlaca').innerHTML=rankingPlacas.length?rankingPlacas.map(([placa,v])=>`<tr><td>${escapar(placa)}</td><td>${v.qtd}</td><td>${formatar(v.volume/1000)}</td></tr>`).join(''):'<tr><td colspan="3">Sem carregamentos concluídos.</td></tr>';
+
+  const disponivel=lista.reduce((s,f)=>s+numero(f.volumeDisponivel),0);
+  const carregado=lista.reduce((s,f)=>s+numero(f.volumeCarregado),0);
+  const percentual=disponivel>0?Math.min(100,carregado/disponivel*100):0;
+  document.getElementById('comparativoVolumes').innerHTML=`<tr><td>${formatar(disponivel/1000)}</td><td>${formatar(carregado/1000)}</td><td>${formatar(volumePendente/1000)}</td><td>${(disponivel>0?carregado/disponivel*100:0).toFixed(1)}%</td></tr>`;
+  document.getElementById('barraVolumeCarregado').style.width=percentual+'%';
+}
+
 function renderizar(){
   const lista=filtrados();
   const total=lista.length;
@@ -863,6 +930,7 @@ function renderizar(){
   renderizarPaginacao(total);
   gerarFlash(lista,{total,disponivel,carregado,diferenca,atendimento,slaCarga,slaEntrega,aberto});
   atualizarGraficos(lista);
+  atualizarIndicadoresAvancados(lista);
 }
 
 /* FLASH REPORT */
@@ -919,18 +987,6 @@ function gerarFlash(lista,k){
   else recomendacoes.push(`Preservar o nível de serviço atual (${k.slaCarga.toFixed(1)}% no carregamento e ${k.slaEntrega.toFixed(1)}% na entrega), investigando desvios pontuais para evitar reincidências.`);
   document.getElementById("frRecomendacoes").innerHTML=recomendacoes.slice(0,5).map(x=>`<li>${escapar(x)}</li>`).join("");
 
-  desenharPizza("frGraficoCarga",[
-    {nome:"No prazo",valor:contar(lista,"statusC","No prazo")},
-    {nome:"Atrasados",valor:atrasosCarga},
-    {nome:"Pendentes",valor:pendCarga},
-    {nome:"Sem previsão",valor:semPrevCarga}
-  ]);
-  desenharPizza("frGraficoEntrega",[
-    {nome:"No prazo",valor:contar(lista,"statusE","No prazo")},
-    {nome:"Atrasadas",valor:atrasosEntrega},
-    {nome:"Pendentes",valor:pendEntrega},
-    {nome:"Sem previsão",valor:semPrevEntrega}
-  ]);
 }
 
 /* EXPORTAÇÃO PARA EXCEL */
