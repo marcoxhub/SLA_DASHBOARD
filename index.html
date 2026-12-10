@@ -160,6 +160,8 @@ tr:hover td{background:#f8fafc}
 <div class="actions no-print" style="margin-bottom:15px">
 <button class="green" onclick="exportarExcel()">📊 EXPORTAR PARA EXCEL</button>
 <button class="gray" onclick="exportarCSV()">EXPORTAR CSV</button>
+<button class="blue" onclick="document.getElementById('arquivoImportacaoCSV').click()">📥 IMPORTAR CSV</button>
+<input id="arquivoImportacaoCSV" type="file" accept=".csv,text/csv" style="display:none" onchange="importarCSV(event)">
 </div>
 <div class="table-wrap">
 <table>
@@ -954,6 +956,100 @@ function exportarCSV(){
   const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");a.href=url;a.download="CONTROLE_FRETES_"+hojeISO()+".csv";a.click();URL.revokeObjectURL(url);
+}
+
+/* IMPORTAÇÃO DE FRETES POR CSV */
+function normalizarCabecalhoCSV(texto){
+  return String(texto??"").replace(/^\uFEFF/,"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+function analisarCSV(texto){
+  const primeiraLinha=(texto.split(/\r?\n/).find(l=>l.trim())||"");
+  const contagem={";":0,",":0,"\t":0};
+  let aspas=false;
+  for(let i=0;i<primeiraLinha.length;i++){
+    if(primeiraLinha[i]==='"'&&primeiraLinha[i+1]==='"'){i++;continue}
+    if(primeiraLinha[i]==='"')aspas=!aspas;
+    else if(!aspas&&Object.prototype.hasOwnProperty.call(contagem,primeiraLinha[i]))contagem[primeiraLinha[i]]++;
+  }
+  const delimitador=Object.keys(contagem).sort((a,b)=>contagem[b]-contagem[a])[0];
+  const linhas=[];let linha=[],campo="",emAspas=false;
+  for(let i=0;i<texto.length;i++){
+    const ch=texto[i];
+    if(ch==='"'){
+      if(emAspas&&texto[i+1]==='"'){campo+='"';i++;}
+      else emAspas=!emAspas;
+    }else if(ch===delimitador&&!emAspas){linha.push(campo);campo="";}
+    else if((ch==='\n'||ch==='\r')&&!emAspas){
+      if(ch==='\r'&&texto[i+1]==='\n')i++;
+      linha.push(campo);if(linha.some(v=>String(v).trim()!==""))linhas.push(linha);
+      linha=[];campo="";
+    }else campo+=ch;
+  }
+  if(campo!==""||linha.length){linha.push(campo);if(linha.some(v=>String(v).trim()!==""))linhas.push(linha);}
+  return linhas;
+}
+function dataCSVparaISO(valorData){
+  const v=String(valorData??"").trim();
+  if(!v)return "";
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
+  const m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if(m)return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  return "";
+}
+function numeroCSV(valorNumero){
+  let v=String(valorNumero??"").trim().replace(/\s/g,"").replace(/%$/,"");
+  if(!v)return 0;
+  if(v.includes(","))v=v.replace(/\./g,"").replace(",",".");
+  const n=Number(v);
+  return Number.isFinite(n)?n:0;
+}
+function importarCSV(event){
+  const arquivo=event.target.files&&event.target.files[0];
+  if(!arquivo)return;
+  const leitor=new FileReader();
+  leitor.onload=function(){
+    try{
+      const linhas=analisarCSV(String(leitor.result||""));
+      if(linhas.length<2)throw new Error("O arquivo não possui linhas de dados.");
+      const cabecalhos=linhas[0].map(normalizarCabecalhoCSV);
+      const indice=(...nomes)=>cabecalhos.findIndex(h=>nomes.map(normalizarCabecalhoCSV).includes(h));
+      const col={
+        dataOperacao:indice("Data da Operação","Data Operacao"),frete:indice("Tipo de Frete","Frete"),
+        origem:indice("Origem"),destino:indice("Destino"),ufDestino:indice("UF Destino","UF"),
+        placa:indice("Placa"),motorista:indice("Motorista"),disponibilidade:indice("Data de disponibilidade","Data da disponibilidade","Disponibilidade"),
+        prevCarga:indice("Data Prevista de Carregamento","Prev. Carregamento"),realCarga:indice("Data Real do Carregamento","Real. Carregamento"),
+        volumeDisponivel:indice("Volume Disponível (t)","Volume Disponivel (t)","Volume Disponível"),
+        volumeCarregado:indice("Volume Carregado (t)","Volume Carregado"),
+        prevEntrega:indice("Data Prevista de Entrega","Prev. Entrega"),realEntrega:indice("Data Real de Entrega","Real. Entrega")
+      };
+      const obrigatorias=["dataOperacao","frete","origem","destino","disponibilidade"];
+      const faltando=obrigatorias.filter(k=>col[k]<0);
+      if(faltando.length)throw new Error("Não encontrei as colunas obrigatórias: "+faltando.join(", "));
+      const importados=[];let ignorados=0;
+      for(const linha of linhas.slice(1)){
+        const obter=k=>col[k]>=0?String(linha[col[k]]??"").trim():"";
+        const f={
+          id:gerarId(),dataOperacao:dataCSVparaISO(obter("dataOperacao")),frete:obter("frete"),
+          origem:obter("origem"),destino:obter("destino"),ufDestino:obter("ufDestino"),
+          placa:obter("placa").toUpperCase(),motorista:obter("motorista"),
+          disponibilidade:dataCSVparaISO(obter("disponibilidade")),prevCarga:dataCSVparaISO(obter("prevCarga")),
+          realCarga:dataCSVparaISO(obter("realCarga")),volumeDisponivel:numeroCSV(obter("volumeDisponivel")),
+          volumeCarregado:numeroCSV(obter("volumeCarregado")),prevEntrega:dataCSVparaISO(obter("prevEntrega")),
+          realEntrega:dataCSVparaISO(obter("realEntrega"))
+        };
+        if(!f.dataOperacao||!f.frete||!f.origem||!f.destino||!f.disponibilidade){ignorados++;continue;}
+        importados.push(f);
+      }
+      if(!importados.length)throw new Error("Nenhum registro válido foi encontrado. Confira os dados e as datas do CSV.");
+      if(!confirm(`Foram encontrados ${importados.length} frete(s) válidos. Eles serão adicionados aos registros atuais, sem apagar os dados existentes. Deseja continuar?`))return;
+      fretes.push(...importados);
+      salvarDados();atualizarDiasOperacao();paginaAtual=1;renderizar();
+      alert(`${importados.length} frete(s) importado(s) com sucesso.`+(ignorados?`\n${ignorados} linha(s) foram ignoradas por falta de dados obrigatórios ou data inválida.`:""));
+    }catch(erro){alert("Não foi possível importar o CSV: "+erro.message);}
+    finally{event.target.value="";}
+  };
+  leitor.onerror=function(){alert("Não foi possível ler o arquivo selecionado.");event.target.value="";};
+  leitor.readAsText(arquivo,"UTF-8");
 }
 
 /* FLASH REPORT */
