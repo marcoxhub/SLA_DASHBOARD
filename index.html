@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard de Performance Logística</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 :root{--azul:#12345a;--azul2:#1d4e89;--fundo:#f2f5f9;--texto:#263445;--verde:#16834a;--vermelho:#c0392b;--laranja:#d97706;--cinza:#64748b;--borda:#dce3ec}
 *{box-sizing:border-box}
@@ -22,6 +21,9 @@ header p{margin:0;opacity:.85}
 input,select{width:100%;min-width:0;padding:10px;border:1px solid var(--borda);border-radius:7px;background:white;color:var(--texto);outline:none}
 input:focus,select:focus{border-color:var(--azul2)}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px;align-items:center}
+.month-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.month-tab{background:#e8eef5;color:#334155;padding:9px 13px;border:1px solid #d5deea;border-radius:7px;font-size:12px}
+.month-tab.active{background:var(--azul2);color:#fff;border-color:var(--azul2)}
 button{border:0;border-radius:7px;padding:11px 15px;font-weight:bold;cursor:pointer;color:white;background:var(--azul2)}
 button:hover{opacity:.88}
 button:disabled{opacity:.4;cursor:not-allowed}
@@ -57,6 +59,13 @@ tr:hover td{background:#f8fafc}
 .flash-section p,.flash-section li{font-size:13px;line-height:1.6}
 .flash-section ul{padding-left:20px}
 .flash-critical{background:#fff7ed;border-left:4px solid #ea580c;padding:12px;border-radius:7px}
+.flash-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.flash-chart{border:1px solid var(--borda);border-radius:9px;padding:12px;min-width:0}
+.flash-chart h4{margin:0 0 8px;color:var(--azul);font-size:13px}
+.flash-chart canvas{width:100%;height:230px;display:block}
+.flash-recommendations{padding-left:22px}
+.flash-recommendations li{margin:8px 0}
+@media(max-width:700px){.flash-chart-grid{grid-template-columns:1fr}}
 .daily-bar{display:flex;gap:14px;align-items:end;flex-wrap:wrap}
 .daily-bar .field{min-width:220px;flex:1}
 .daily-note{font-size:12px;color:#64748b;margin-top:9px;line-height:1.5}
@@ -65,6 +74,7 @@ tr:hover td{background:#f8fafc}
 @media(max-width:600px){body{padding:10px}.grid,.kpis,.flash-grid{grid-template-columns:1fr}header h1{font-size:21px}}
 @media print{body{background:white;padding:0}body *{visibility:hidden}#flashReport,#flashReport *{visibility:visible}#flashReport{position:absolute;left:0;top:0;width:100%;box-shadow:none;margin:0}.no-print{display:none!important}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
 <div class="container">
@@ -121,6 +131,22 @@ tr:hover td{background:#f8fafc}
 <div class="grid">
 <div class="field"><label>Data da operação</label><input type="date" id="filtroDataOperacao"></div>
 <div class="field"><label>Placa</label><input id="filtroPlaca" placeholder="Digite a placa"></div>
+</div>
+<div class="field" style="margin-top:15px"><label>Filtrar por mês da operação</label></div>
+<div class="month-tabs" id="filtroMesTabs">
+<button type="button" class="month-tab active" data-mes="">TODOS</button>
+<button type="button" class="month-tab" data-mes="01">JAN</button>
+<button type="button" class="month-tab" data-mes="02">FEV</button>
+<button type="button" class="month-tab" data-mes="03">MAR</button>
+<button type="button" class="month-tab" data-mes="04">ABR</button>
+<button type="button" class="month-tab" data-mes="05">MAI</button>
+<button type="button" class="month-tab" data-mes="06">JUN</button>
+<button type="button" class="month-tab" data-mes="07">JUL</button>
+<button type="button" class="month-tab" data-mes="08">AGO</button>
+<button type="button" class="month-tab" data-mes="09">SET</button>
+<button type="button" class="month-tab" data-mes="10">OUT</button>
+<button type="button" class="month-tab" data-mes="11">NOV</button>
+<button type="button" class="month-tab" data-mes="12">DEZ</button>
 </div>
 <div class="actions">
 <button onclick="aplicarFiltros()">Aplicar filtros</button>
@@ -233,14 +259,18 @@ tr:hover td{background:#f8fafc}
 <div class="flash-section"><h3>1. Análise Executiva</h3><p id="frAnalise"></p></div>
 <div class="flash-section"><h3>2. Desempenho Operacional</h3><ul id="frDesempenho"></ul></div>
 <div class="flash-section"><h3>3. Pontos de Atenção</h3><div class="flash-critical"><ul id="frAtencao"></ul></div></div>
-<div class="flash-section"><h3>4. Fretes Críticos</h3><div class="table-wrap"><table style="min-width:650px"><thead><tr><th>Tipo</th><th>Destino</th><th>Motorista</th><th>Status Carregamento</th><th>Status Entrega</th></tr></thead><tbody id="frCriticos"></tbody></table></div></div>
-<div class="flash-section"><h3>5. Recomendação Operacional</h3><p id="frRecomendacao"></p></div>
+<div class="flash-section"><h3>4. Indicadores de SLA</h3>
+<div class="flash-chart-grid">
+<div class="flash-chart"><h4>SLA de Carregamento</h4><canvas id="frGraficoCarga" width="700" height="300"></canvas></div>
+<div class="flash-chart"><h4>SLA de Entrega</h4><canvas id="frGraficoEntrega" width="700" height="300"></canvas></div>
+</div></div>
+<div class="flash-section"><h3>5. Recomendações Operacionais</h3><ol class="flash-recommendations" id="frRecomendacoes"></ol></div>
 <div class="flash-section"><p style="font-size:10px;color:#64748b">Relatório gerado automaticamente com base nos registros e filtros aplicados no dashboard.</p></div>
 </section>
 
 <div class="actions no-print">
 <button class="green" onclick="copiarFlash()">Copiar Flash Report</button>
-<button id="btnImagem" onclick="baixarFlashImagem()">Baixar Flash Report em imagem</button>
+<button id="btnImagem" class="orange" onclick="baixarFlashImagem()">Baixar Flash Report em imagem</button>
 <button class="dark" onclick="window.print()">Salvar Flash Report em PDF</button>
 </div>
 </div>
@@ -384,12 +414,19 @@ function atualizarDiasOperacao(){
   select.innerHTML='<option value="">Todas as datas</option>'+dias.map(d=>`<option value="${d}">${dataBR(d)}</option>`).join("");
   select.value=dias.includes(atual)?atual:"";
 }
+let mesSelecionado="";
+function selecionarMes(mes){
+  mesSelecionado=mes;
+  document.querySelectorAll("#filtroMesTabs .month-tab").forEach(btn=>btn.classList.toggle("active",btn.dataset.mes===mes));
+  paginaAtual=1;renderizar();
+}
 function filtrados(){
   const dataConsulta=valor("filtroDataOperacao");
   const placa=valor("filtroPlaca").toUpperCase();
   return fretes.filter(f=>{
     const dataOp=f.dataOperacao||f.realCarga||f.disponibilidade;
     return (!dataConsulta||dataOp===dataConsulta)&&
+      (!mesSelecionado||(dataOp||"").slice(5,7)===mesSelecionado)&&
       (!placa||String(f.placa||"").toUpperCase().includes(placa));
   });
 }
@@ -397,6 +434,8 @@ function aplicarFiltros(){paginaAtual=1;renderizar()}
 function limparFiltros(){
   document.getElementById("filtroDataOperacao").value="";
   document.getElementById("filtroPlaca").value="";
+  mesSelecionado="";
+  document.querySelectorAll("#filtroMesTabs .month-tab").forEach(btn=>btn.classList.toggle("active",btn.dataset.mes===""));
   paginaAtual=1;renderizar();
 }
 function percentualNoPrazo(lista,tipo){
@@ -834,19 +873,31 @@ function gerarFlash(lista,k){
   if(!atencoes.length)atencoes.push("Nenhum ponto crítico identificado.");
   document.getElementById("frAtencao").innerHTML=atencoes.map(x=>`<li>${escapar(x)}</li>`).join("");
 
-  const criticos=lista.filter(f=>{
-    const c=calcular(f);return c.statusC==="Atrasado"||c.statusE==="Atrasado";
-  });
-  document.getElementById("frCriticos").innerHTML=criticos.length?criticos.map(f=>{
-    const c=calcular(f);
-    return `<tr><td>${escapar(f.frete)}</td><td>${escapar(f.destino)}</td><td>${escapar(f.motorista)}</td><td>${badge(c.statusC)}</td><td>${badge(c.statusE)}</td></tr>`;
-  }).join(""):'<tr><td colspan="5">Nenhum frete crítico identificado.</td></tr>';
+  const recomendacoes=[];
+  if(atrasosCarga>0)recomendacoes.push(`Priorizar os ${atrasosCarga} carregamento(s) atrasado(s), confirmar a disponibilidade do veículo e reprogramar a operação com a equipe responsável.`);
+  else recomendacoes.push("Manter o acompanhamento das janelas de carregamento e validar diariamente se as datas previstas continuam viáveis.");
+  if(atrasosEntrega>0)recomendacoes.push(`Atuar nos ${atrasosEntrega} frete(s) com entrega atrasada, cobrando previsão atualizada do motorista/transportadora e comunicando os destinos afetados.`);
+  else recomendacoes.push("Monitorar a evolução das entregas e confirmar a previsão de chegada dos fretes ainda em trânsito.");
+  if(semPrevCarga>0||semPrevEntrega>0)recomendacoes.push(`Regularizar os registros sem previsão: ${semPrevCarga} de carregamento(s) e ${semPrevEntrega} de entrega(s), evitando operações sem prazo definido.`);
+  else recomendacoes.push("Manter as datas previstas de carregamento e entrega preenchidas e atualizadas para garantir a confiabilidade dos indicadores.");
+  if(k.diferenca>0)recomendacoes.push(`Acompanhar as ${formatar(k.diferenca)} toneladas ainda não carregadas, confrontando volume disponível, programação e capacidade dos veículos.`);
+  else recomendacoes.push("Conferir o volume disponível versus o carregado e manter a conciliação dos dados antes do fechamento da operação.");
+  if(k.slaCarga<95||k.slaEntrega<95)recomendacoes.push(`Estabelecer plano de recuperação do SLA, acompanhando diariamente os resultados de carregamento (${k.slaCarga.toFixed(1)}%) e entrega (${k.slaEntrega.toFixed(1)}%).`);
+  else recomendacoes.push(`Preservar o nível de serviço atual (${k.slaCarga.toFixed(1)}% no carregamento e ${k.slaEntrega.toFixed(1)}% na entrega), investigando desvios pontuais para evitar reincidências.`);
+  document.getElementById("frRecomendacoes").innerHTML=recomendacoes.slice(0,5).map(x=>`<li>${escapar(x)}</li>`).join("");
 
-  let recomendacao="Manter o acompanhamento diário dos fretes, monitorar os prazos previstos e atualizar as datas reais.";
-  if(atrasosCarga||atrasosEntrega)recomendacao="Priorizar os fretes atrasados, identificar as causas dos desvios e alinhar um plano de ação com as áreas responsáveis.";
-  if(k.diferenca>0)recomendacao+=" Acompanhar o saldo de volume disponível ainda não carregado.";
-  if(semPrevCarga||semPrevEntrega)recomendacao+=" Regularizar as previsões pendentes.";
-  set("frRecomendacao",recomendacao);
+  desenharPizza("frGraficoCarga",[
+    {nome:"No prazo",valor:contar(lista,"statusC","No prazo")},
+    {nome:"Atrasados",valor:atrasosCarga},
+    {nome:"Pendentes",valor:pendCarga},
+    {nome:"Sem previsão",valor:semPrevCarga}
+  ]);
+  desenharPizza("frGraficoEntrega",[
+    {nome:"No prazo",valor:contar(lista,"statusE","No prazo")},
+    {nome:"Atrasadas",valor:atrasosEntrega},
+    {nome:"Pendentes",valor:pendEntrega},
+    {nome:"Sem previsão",valor:semPrevEntrega}
+  ]);
 }
 
 /* EXPORTAÇÃO PARA EXCEL */
@@ -901,24 +952,47 @@ async function copiarFlash(){
     const area=document.createElement("textarea");area.value=textoFlash();document.body.appendChild(area);area.select();document.execCommand("copy");area.remove();alert("Flash Report copiado.");
   }
 }
+
 async function baixarFlashImagem(){
   const relatorio=document.getElementById("flashReport");
   const botao=document.getElementById("btnImagem");
-  if(typeof html2canvas==="undefined"){alert("Verifique sua conexão com a internet para carregar a ferramenta de imagem.");return}
+  if(typeof html2canvas==="undefined"){
+    alert("Não foi possível carregar o recurso de imagem. Verifique sua conexão com a internet e tente novamente.");
+    return;
+  }
   try{
-    botao.disabled=true;botao.textContent="Gerando imagem...";
-    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-    const canvas=await html2canvas(relatorio,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
+    botao.disabled=true;
+    botao.textContent="Gerando imagem...";
+    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+    const canvas=await html2canvas(relatorio,{
+      scale:2,
+      backgroundColor:"#ffffff",
+      useCORS:true,
+      logging:false,
+      scrollX:0,
+      scrollY:0,
+      windowWidth:Math.max(document.documentElement.clientWidth,relatorio.scrollWidth),
+      windowHeight:relatorio.scrollHeight
+    });
     const link=document.createElement("a");
     link.download="FLASH_REPORT_LOGISTICA_"+hojeISO()+".png";
-    link.href=canvas.toDataURL("image/png");link.click();
-  }catch(e){console.error(e);alert("Não foi possível gerar a imagem.");}
-  finally{botao.disabled=false;botao.textContent="Baixar Flash Report em imagem";}
+    link.href=canvas.toDataURL("image/png");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }catch(e){
+    console.error(e);
+    alert("Não foi possível gerar a imagem do Flash Report.");
+  }finally{
+    botao.disabled=false;
+    botao.textContent="Baixar Flash Report em imagem";
+  }
 }
 
 /* INICIALIZAÇÃO */
 document.getElementById("filtroDataOperacao").addEventListener("change",aplicarFiltros);
 document.getElementById("filtroPlaca").addEventListener("input",()=>{paginaAtual=1;renderizar()});
+document.querySelectorAll("#filtroMesTabs .month-tab").forEach(btn=>btn.addEventListener("click",()=>selecionarMes(btn.dataset.mes)));
 document.getElementById("filtroDiaOperacao").addEventListener("change",()=>renderizar());
 document.getElementById("dataOperacao").value=hojeISO();
 atualizarDiasOperacao();
