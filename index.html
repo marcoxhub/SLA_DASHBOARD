@@ -1224,7 +1224,7 @@ function gerarFlash(lista,k){
 
   const recomendacoes=[];
   if(atrasosCarga)recomendacoes.push("Prioridade 1 — tratar os "+atrasosCarga+" carregamento(s) atrasado(s): definir responsável, causa, nova data e plano de recuperação por frete.");
-  if(atrasosEntrega)recomendacoes.push("Prioridade 2 — regularizar as "+atrasosEntrega+" entrega(s) atrasada(s): obter posição da transportadora/motorista e comunicar previsão ao destino.");
+  if(atrasosEntrega)recomendacoes.push("Prioridade 2 — regularizar as "+atrasosEntrega+" entrega(s) atrasada(s): obter posição do motorista e comunicar previsão ao destino.");
   if(pendCarga+pendEntrega>0)recomendacoes.push("Acompanhamento — priorizar os "+fretesPendentes+" frete(s) ainda pendentes, validar disponibilidade, veículo, janela de carregamento e previsão de entrega, com responsável definido.");
   if(!recomendacoes.length)recomendacoes.push("Manter o padrão operacional, acompanhar os indicadores diariamente e investigar desvios pontuais para prevenir reincidências.");
   document.getElementById("frRecomendacoes").innerHTML=recomendacoes.slice(0,5).map(x=>`<li>${escapar(x)}</li>`).join("");
