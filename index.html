@@ -363,6 +363,7 @@ canvas{max-width:100%;height:auto}
 <h2>Filtros de Consulta</h2>
 <div class="grid">
 <div class="field"><label>Data da operação</label><input type="date" id="filtroDataOperacao"></div>
+<div class="field"><label>Tipo de frete</label><select id="filtroTipoFrete"><option value="">Todos os tipos</option><option value="CIF">CIF</option><option value="FOB">FOB</option></select></div>
 <div class="field"><label>Placa</label><input id="filtroPlaca" placeholder="Digite a placa"></div>
 <div class="field"><label>Filtrar por ano da operação</label><select id="filtroAnoOperacao"><option value="">Todos os anos</option></select></div>
 </div>
@@ -745,11 +746,13 @@ function selecionarMes(mes){
 function filtrados(){
   const dataConsulta=valor("filtroDataOperacao");
   const anoConsulta=valor("filtroAnoOperacao");
+  const tipoFrete=valor("filtroTipoFrete");
   const placa=valor("filtroPlaca").toUpperCase();
   return fretes.filter(f=>{
     const dataOp=f.dataOperacao||f.realCarga||f.disponibilidade;
     return (!dataConsulta||dataOp===dataConsulta)&&
       (!anoConsulta||(dataOp||"").slice(0,4)===anoConsulta)&&
+      (!tipoFrete||String(f.frete||"").toUpperCase()===tipoFrete)&&
       (!mesSelecionado||(dataOp||"").slice(5,7)===mesSelecionado)&&
       (!placa||String(f.placa||"").toUpperCase().includes(placa));
   });
@@ -757,6 +760,7 @@ function filtrados(){
 function aplicarFiltros(){paginaAtual=1;renderizar()}
 function limparFiltros(){
   document.getElementById("filtroDataOperacao").value="";
+  document.getElementById("filtroTipoFrete").value="";
   document.getElementById("filtroPlaca").value="";
   document.getElementById("filtroAnoOperacao").value="";
   mesSelecionado="";
@@ -1533,6 +1537,7 @@ const obsResumo=new MutationObserver(atualizarResumoSituacao);
 
 /* INICIALIZAÇÃO */
 document.getElementById("filtroDataOperacao").addEventListener("change",aplicarFiltros);
+document.getElementById("filtroTipoFrete").addEventListener("change",aplicarFiltros);
 document.getElementById("filtroAnoOperacao").addEventListener("change",aplicarFiltros);
 document.getElementById("filtroPlaca").addEventListener("input",()=>{paginaAtual=1;renderizar()});
 document.querySelectorAll("#filtroMesTabs .month-tab").forEach(btn=>btn.addEventListener("click",()=>selecionarMes(btn.dataset.mes)));
