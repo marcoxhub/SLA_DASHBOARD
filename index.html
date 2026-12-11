@@ -13,7 +13,7 @@ body{margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;background:lin
 .container{max-width:1700px;margin:auto}
 header{background:linear-gradient(120deg,rgba(16,45,80,.88),rgba(30,84,140,.82)),url("https://grupolos.com.br/wp-content/uploads/2023/01/og-image.jpg") center center/cover no-repeat;color:white;padding:25px;border-radius:14px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .header-text{min-width:0}
-.header-logo{position:fixed;z-index:50;left:0;bottom:14px;width:190px;max-width:32%;height:auto;max-height:88px;object-fit:contain;flex-shrink:0;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.22));animation:caminhaoPassando 35s linear infinite}
+.header-logo{position:fixed;z-index:50;left:0;bottom:14px;width:190px;max-width:32%;height:auto;max-height:88px;object-fit:contain;flex-shrink:0;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.22));animation:caminhaoPassando 25s linear forwards}
 @keyframes caminhaoPassando{0%{transform:translateX(-150px)}72%,100%{transform:translateX(calc(100vw - 100%))}}
 @media(prefers-reduced-motion:reduce){.header-logo{animation:none;left:auto;right:14px;bottom:14px}}
 header h1{margin:0 0 8px;font-size:25px}
@@ -179,13 +179,13 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}
 @media(max-width:520px){.oper-tabs{display:grid;grid-template-columns:1fr}.oper-tab{width:100%}.oper-highlight-grid,.oper-kpis{grid-template-columns:1fr 1fr}.oper-highlight{padding:12px}.oper-highlight strong{font-size:21px}}
 
 
-#quickSidebar .quick-date-filter{margin:10px 0 13px;padding:11px;background:rgba(242,247,251,.96);border:1px solid #d5e2eb;border-radius:10px;color:#17324a}
-#quickSidebar .quick-date-title{font-size:12px;font-weight:800;margin-bottom:8px;text-transform:uppercase;letter-spacing:.35px}
-#quickSidebar .quick-date-filter label{display:block;font-size:11px;font-weight:700;margin:7px 0 3px}
-#quickSidebar .quick-date-filter input{box-sizing:border-box;width:100%;min-width:0;padding:7px 6px;border:1px solid #c7d4df;border-radius:6px;background:#fff;color:#17324a;font:inherit;font-size:12px}
-#quickSidebar .quick-date-filter button{width:100%;margin-top:8px;padding:8px 7px;border:0;border-radius:6px;background:#17618b;color:#fff;font-weight:700;font-size:12px;cursor:pointer}
-#quickSidebar .quick-date-filter button.quick-clear{margin-top:5px;background:#e4ebf0;color:#29465c}
-#quickSidebar .quick-date-filter small{display:block;margin-top:7px;font-size:10px;line-height:1.35;color:#526a7d}
+#quickSidebar .quick-date-filter{margin:6px 0 8px;padding:7px;background:rgba(242,247,251,.96);border:1px solid #d5e2eb;border-radius:8px;color:#17324a}
+#quickSidebar .quick-date-title{font-size:9px;font-weight:800;margin-bottom:3px;text-transform:uppercase;letter-spacing:.2px}
+#quickSidebar .quick-date-filter label{display:block;font-size:10px;font-weight:700;margin:4px 0 2px}
+#quickSidebar .quick-date-filter input{box-sizing:border-box;width:100%;min-width:0;padding:4px 5px;border:1px solid #c7d4df;border-radius:5px;background:#fff;color:#17324a;font:inherit;font-size:11px}
+#quickSidebar .quick-date-filter button{width:100%;margin-top:5px;padding:5px 6px;border:0;border-radius:5px;background:#17618b;color:#fff;font-weight:700;font-size:10px;cursor:pointer}
+#quickSidebar .quick-date-filter button.quick-clear{margin-top:3px;background:#e4ebf0;color:#29465c}
+#quickSidebar .quick-date-filter small{display:block;margin-top:4px;font-size:9px;line-height:1.25;color:#526a7d}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
@@ -1662,13 +1662,6 @@ document.getElementById("dataOperacao").value=hojeISO();
 atualizarDiasOperacao();
 renderizar();
 </script>
-
-<style>
-#imagem-final-grupo-los{width:100%;display:flex;justify-content:center;align-items:center;margin:36px auto 12px;padding:0 16px;box-sizing:border-box}
-#imagem-final-grupo-los img{display:block;width:100%;max-width:1200px;height:auto;max-height:360px;object-fit:contain;object-position:center;margin:0 auto;border-radius:8px}
-@media(max-width:600px){#imagem-final-grupo-los{margin:24px auto 8px;padding:0 10px}#imagem-final-grupo-los img{max-height:220px}}
-</style>
-</section>
 
 <style>
 #btn-voltar-topo{
