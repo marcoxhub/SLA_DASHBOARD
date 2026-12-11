@@ -595,7 +595,7 @@ tbody tr:hover{background:#edf5f9}
 <section class="panel" id="flashReport">
 <div class="flash-title">
   <div class="flash-heading">
-    <div class="flash-kicker">Relatório gerencial • Logística</div>
+    <div class="flash-kicker">Relatório Operacional</div>
     <h2>FLASH REPORT | PERFORMANCE LOGÍSTICA</h2>
     <p class="flash-subtitle">Resumo executivo dos resultados, produtividade e pontos que exigem atuação.</p>
     <span id="frStatusGeral" class="flash-status">AGUARDANDO DADOS</span>
@@ -1328,7 +1328,7 @@ function gerarFlash(lista,k){
   const status=document.getElementById("frStatusGeral");
   let nivel="good",rotulo="OPERAÇÃO SOB CONTROLE";
   if(!lista.length){nivel="warn";rotulo="SEM DADOS NO RECORTE";}
-  else if(totalAtrasos>0||(realizadosCarga&&slaCarga<90)||(realizadosEntrega&&slaEntrega<90)){nivel="bad";rotulo="DESEMPENHO CRÍTICO";}
+  else if(totalAtrasos>0||(realizadosCarga&&slaCarga<90)||(realizadosEntrega&&slaEntrega<90)){nivel="bad";rotulo="RELATÓRIO OPERACIONAL";}
   else if(pendCarga+pendEntrega>0||semPrevCarga+semPrevEntrega>0||(realizadosCarga&&slaCarga<95)||(realizadosEntrega&&slaEntrega<95)){nivel="warn";rotulo="MONITORAMENTO NECESSÁRIO";}
   if(status){status.className="flash-status "+nivel;status.textContent=rotulo;}
   const leitura=document.getElementById("frLeituraRapida");
