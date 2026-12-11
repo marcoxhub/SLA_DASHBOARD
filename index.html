@@ -178,6 +178,14 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}
 @media(max-width:850px){.oper-highlight-grid,.oper-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.oper-tabs{display:grid;grid-template-columns:1fr}.oper-tab{width:100%}.oper-highlight-grid,.oper-kpis{grid-template-columns:1fr 1fr}.oper-highlight{padding:12px}.oper-highlight strong{font-size:21px}}
 
+
+#quickSidebar .quick-date-filter{margin:10px 0 13px;padding:11px;background:rgba(242,247,251,.96);border:1px solid #d5e2eb;border-radius:10px;color:#17324a}
+#quickSidebar .quick-date-title{font-size:12px;font-weight:800;margin-bottom:8px;text-transform:uppercase;letter-spacing:.35px}
+#quickSidebar .quick-date-filter label{display:block;font-size:11px;font-weight:700;margin:7px 0 3px}
+#quickSidebar .quick-date-filter input{box-sizing:border-box;width:100%;min-width:0;padding:7px 6px;border:1px solid #c7d4df;border-radius:6px;background:#fff;color:#17324a;font:inherit;font-size:12px}
+#quickSidebar .quick-date-filter button{width:100%;margin-top:8px;padding:8px 7px;border:0;border-radius:6px;background:#17618b;color:#fff;font-weight:700;font-size:12px;cursor:pointer}
+#quickSidebar .quick-date-filter button.quick-clear{margin-top:5px;background:#e4ebf0;color:#29465c}
+#quickSidebar .quick-date-filter small{display:block;margin-top:7px;font-size:10px;line-height:1.35;color:#526a7d}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
@@ -365,6 +373,16 @@ tbody tr:hover{background:#edf5f9}
   <div class="sidebar-edge" aria-hidden="true">›</div>
   <div class="sidebar-inner">
     <div class="sidebar-heading">Navegação rápida</div>
+    <div class="quick-date-filter" aria-label="Consulta por período">
+      <div class="quick-date-title">Consultar período</div>
+      <label for="quickDataInicio">Data inicial</label>
+      <input type="date" id="quickDataInicio">
+      <label for="quickDataFim">Data final</label>
+      <input type="date" id="quickDataFim">
+      <button type="button" onclick="consultarPeriodoRapido()">Consultar</button>
+      <button type="button" class="quick-clear" onclick="limparPeriodoRapido()">Limpar período</button>
+      <small id="quickPeriodoStatus">Todos os períodos</small>
+    </div>
     <a href="#visaoDiaria"><span class="nav-icon">📅</span><span>Visão diária</span></a>
     <a href="#cadastroFrete"><span class="nav-icon">➕</span><span>Cadastro de frete</span></a>
     <a href="#filtrosConsulta"><span class="nav-icon">🔎</span><span>Filtros de consulta</span></a>
@@ -811,6 +829,28 @@ function atualizarDiasOperacao(){
   }
 }
 let mesSelecionado="";
+let periodoRapido={inicio:"",fim:""};
+function consultarPeriodoRapido(){
+  const inicio=document.getElementById("quickDataInicio").value;
+  const fim=document.getElementById("quickDataFim").value;
+  const status=document.getElementById("quickPeriodoStatus");
+  if(inicio&&fim&&inicio>fim){
+    alert("A data inicial não pode ser maior que a data final.");
+    return;
+  }
+  periodoRapido={inicio,fim};
+  status.textContent=inicio||fim?`Período: ${inicio?dataBR(inicio):"início"} até ${fim?dataBR(fim):"hoje/final"}`:"Todos os períodos";
+  paginaAtual=1;
+  renderizar();
+}
+function limparPeriodoRapido(){
+  document.getElementById("quickDataInicio").value="";
+  document.getElementById("quickDataFim").value="";
+  periodoRapido={inicio:"",fim:""};
+  document.getElementById("quickPeriodoStatus").textContent="Todos os períodos";
+  paginaAtual=1;
+  renderizar();
+}
 function selecionarMes(mes){
   mesSelecionado=mes;
   document.querySelectorAll("#filtroMesTabs .month-tab").forEach(btn=>btn.classList.toggle("active",btn.dataset.mes===mes));
@@ -824,6 +864,8 @@ function filtrados(){
   return fretes.filter(f=>{
     const dataOp=f.dataOperacao||f.realCarga||f.disponibilidade;
     return (!dataConsulta||dataOp===dataConsulta)&&
+      (!periodoRapido.inicio||!!dataOp&&dataOp>=periodoRapido.inicio)&&
+      (!periodoRapido.fim||!!dataOp&&dataOp<=periodoRapido.fim)&&
       (!anoConsulta||(dataOp||"").slice(0,4)===anoConsulta)&&
       (!tipoFrete||String(f.frete||"").toUpperCase()===tipoFrete)&&
       (!mesSelecionado||(dataOp||"").slice(5,7)===mesSelecionado)&&
