@@ -420,8 +420,8 @@ tbody tr:hover{background:#edf5f9}
 <div class="field"><label>Data de Disponibilidade</label><input type="date" id="disponibilidade" required></div>
 <div class="field"><label>Data Prevista de Carregamento</label><input type="date" id="prevCarga"></div>
 <div class="field"><label>Data Real do Carregamento</label><input type="date" id="realCarga"></div>
-<div class="field"><label>Volume Disponível (t)</label><input type="number" id="volumeDisponivel" min="0" step="0.001" placeholder="Informe o volume disponivel"></div>
-<div class="field"><label>Volume Carregado (t)</label><input type="number" id="volumeCarregado" min="0" step="0.001" placeholder="Informe o volume carregado"></div>
+<div class="field"><label>Volume Disponível (t)</label><input type="number" id="volumeDisponivel" min="0" step="0.001" required></div>
+<div class="field"><label>Volume Carregado (t)</label><input type="number" id="volumeCarregado" min="0" step="0.001" placeholder="Informe o volume"></div>
 <div class="field"><label>Data Prevista de Entrega</label><input type="date" id="prevEntrega"></div>
 <div class="field"><label>Data Real de Entrega</label><input type="date" id="realEntrega"></div>
 </div>
@@ -504,8 +504,8 @@ tbody tr:hover{background:#edf5f9}
 <div class="oper-highlight-grid">
 <div class="oper-highlight"><span>Carregamento no prazo</span><strong id="resumoCarregamento">—</strong><small>Percentual entre operações com status definido</small></div>
 <div class="oper-highlight"><span>Entrega no prazo</span><strong id="resumoEntrega">—</strong><small>Percentual entre operações com status definido</small></div>
-<div class="oper-highlight"><span>Tempo médio de carregamento</span><strong id="resumoMediaCarga">0 dias</strong><small>Disponibilidade até carregamento</small></div>
-<div class="oper-highlight"><span>Tempo médio de entrega</span><strong id="resumoMediaEntrega">0 dias</strong><small>Carregamento até entrega</small></div>
+<div class="oper-highlight"><span>Tempo médio de carregamento</span><strong id="resumoMediaCarga">0 h</strong><small>Disponibilidade até carregamento</small></div>
+<div class="oper-highlight"><span>Tempo médio de entrega</span><strong id="resumoMediaEntrega">0 h</strong><small>Carregamento até entrega</small></div>
 </div>
 <div class="oper-note"><strong>Leitura gerencial:</strong> consulte as abas de carregamento e entrega para identificar em qual etapa estão concentrados os atrasos e as pendências.</div>
 </div>
@@ -515,7 +515,7 @@ tbody tr:hover{background:#edf5f9}
 <div class="kpi oper-good"><small>Carregamentos no prazo</small><strong id="cargaPrazo">0</strong></div>
 <div class="kpi oper-bad"><small>Carregamentos atrasados</small><strong id="cargaAtraso">0</strong></div>
 <div class="kpi oper-pending"><small>Carregamentos pendentes</small><strong id="cargaPendente">0</strong></div>
-<div class="kpi"><small>Média SLA Carregamento</small><strong id="mediaCarga">0 dias</strong></div>
+<div class="kpi"><small>Média SLA Carregamento</small><strong id="mediaCarga">0 h</strong></div>
 </div></div>
 <div class="oper-tab-panel" data-oper-panel="entrega" role="tabpanel" hidden>
 <div class="oper-stage-head"><div><span>ETAPA 02</span><h3>Desempenho de entrega</h3><p>Conformidade do prazo, pendências e tempo médio da entrega.</p></div><div class="oper-stage-icon">📦</div></div>
@@ -523,7 +523,7 @@ tbody tr:hover{background:#edf5f9}
 <div class="kpi oper-good"><small>Entregas no prazo</small><strong id="entregaPrazo">0</strong></div>
 <div class="kpi oper-bad"><small>Entregas atrasadas</small><strong id="entregaAtraso">0</strong></div>
 <div class="kpi oper-pending"><small>Entregas pendentes</small><strong id="entregaPendente">0</strong></div>
-<div class="kpi"><small>Média SLA Entrega</small><strong id="mediaEntrega">0 dias</strong></div>
+<div class="kpi"><small>Média SLA Entrega</small><strong id="mediaEntrega">0 h</strong></div>
 </div></div>
 </section>
 
@@ -531,7 +531,7 @@ tbody tr:hover{background:#edf5f9}
 <h2>Indicadores Avançados da Operação</h2>
 <div class="kpis">
 <div class="kpi"><small>Aderência à programação</small><strong id="indAderencia">0%</strong></div>
-<div class="kpi"><small>Tempo médio disponibilidade → carregamento</small><strong id="indTempoMedio">0 dias</strong></div>
+<div class="kpi"><small>Tempo médio disponibilidade → carregamento</small><strong id="indTempoMedio">0 h</strong></div>
 <div class="kpi"><small>Volume pendente de carregamento</small><strong id="indVolumePendente">0 t</strong></div>
 <div class="kpi"><small>Cargas pendentes</small><strong id="indQtdPendente">0</strong></div>
 </div>
@@ -798,7 +798,7 @@ function excluirFrete(id){
 function atualizarDiasOperacao(){
   const select=document.getElementById("filtroDiaOperacao");
   const atual=select.value;
-  const dias=[...new Set(fretes.map(f=>f.dataOperacao||f.realCarga||f.disponibilidade).filter(Boolean))].sort().reverse();
+  const dias=[...new Set(fretes.map(f=>f.dataOperacao||f.realCarga||f.disponibilidade).filter(Boolean))].sort();
   select.innerHTML='<option value="">Todas as datas</option>'+dias.map(d=>`<option value="${d}">${dataBR(d)}</option>`).join("");
   select.value=dias.includes(atual)?atual:"";
 
@@ -1189,7 +1189,7 @@ function atualizarIndicadoresAvancados(lista){
   const pendentes=lista.filter(f=>!f.realCarga);
   const volumePendente=lista.reduce((s,f)=>s+Math.max(0,numero(f.volumeDisponivel)-numero(f.volumeCarregado)),0);
   set('indAderencia',aderencia.toFixed(1)+'%');
-  set('indTempoMedio',tempoMedio.toFixed(1)+' dias');
+  set('indTempoMedio',(tempoMedio*24).toFixed(1)+' h');
   set('indVolumePendente',formatar(volumePendente/1000)+' t');
   set('indQtdPendente',pendentes.length);
 
@@ -1266,8 +1266,8 @@ function renderizar(){
   set("entregaPrazo",contar(lista,"statusE","No prazo"));
   set("entregaAtraso",contar(lista,"statusE","Atrasado"));
   set("entregaPendente",contar(lista,"statusE","Pendente"));
-  set("mediaCarga",media(lista,"slaC").toFixed(1)+" dias");
-  set("mediaEntrega",media(lista,"slaE").toFixed(1)+" dias");
+  set("mediaCarga",(media(lista,"slaC")*24).toFixed(1)+" h");
+  set("mediaEntrega",(media(lista,"slaE")*24).toFixed(1)+" h");
 
   const totalPaginas=Math.max(1,Math.ceil(lista.length/ITENS_POR_PAGINA));
   paginaAtual=Math.min(paginaAtual,totalPaginas);
@@ -1594,7 +1594,7 @@ async function baixarFlashImagem(){
 // Abas interativas da Situação Operacional
 function atualizarResumoSituacao(){
  const n=id=>Number((document.getElementById(id)?.textContent||'0').replace(',','.'))||0;
- const t=id=>document.getElementById(id)?.textContent||'0 dias';
+ const t=id=>document.getElementById(id)?.textContent||'0 h';
  const pct=(ok,at)=>ok+at?Math.round(ok/(ok+at)*100)+'%':'—';
  document.getElementById('resumoCarregamento').textContent=pct(n('cargaPrazo'),n('cargaAtraso'));
  document.getElementById('resumoEntrega').textContent=pct(n('entregaPrazo'),n('entregaAtraso'));
