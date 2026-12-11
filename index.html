@@ -289,6 +289,17 @@ canvas{max-width:100%;height:auto}
 @media(max-width:600px){#flashReport{padding:15px}.flash-title{display:block}.flash-identity{text-align:left;margin-top:13px}.flash-brand{justify-content:flex-start}.flash-date{text-align:left}.flash-title h2{font-size:19px}.flash-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.flash-card{padding:12px;min-height:96px}.flash-card strong{font-size:21px}.flash-bottomline{grid-template-columns:1fr}.flash-bottomline div{padding:7px 0 7px 10px}}
 @media print{#flashReport{max-width:none;padding:16px;border:0;box-shadow:none}.flash-card,.flash-section,.flash-scoreboard{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
+<style>
+/* Logo institucional ao lado do título do dashboard */
+header .header-heading{display:flex;align-items:center;gap:18px;position:relative;z-index:1;min-width:0}
+header .company-brand{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+header .company-logo-title{display:block;width:76px;height:76px;flex:0 0 76px;object-fit:contain;background:#fff;border-radius:8px;padding:5px;box-shadow:0 2px 7px rgba(0,0,0,.12)}
+header .company-brand-name{margin:0;text-align:center;font-family:Arial,sans-serif;font-size:13px;line-height:1.05;font-weight:900;letter-spacing:1.1px;color:#123f69;background:#fff;padding:6px 9px;border-radius:7px;min-width:100%;box-sizing:border-box;box-shadow:0 2px 7px rgba(0,0,0,.12)}
+header .company-brand-name span{display:block;margin-top:3px;font-size:8px;line-height:1.1;font-weight:750;letter-spacing:.65px;color:#d71935}
+header .header-heading .header-text{min-width:0}
+header .header-heading h1{margin-top:0}
+@media(max-width:600px){header .header-heading{gap:12px;align-items:center}header .company-logo-title{width:58px;height:58px;flex-basis:58px;padding:4px}header .company-brand-name{font-size:11px}header .company-brand-name span{font-size:7px}header .header-heading h1{font-size:21px}}
+</style>
 </head>
 <body>
 <nav id="quickSidebar" aria-label="Navegação rápida do dashboard">
@@ -310,11 +321,14 @@ canvas{max-width:100%;height:auto}
 <div class="container">
 
 <header>
+<div class="header-heading">
+<div class="company-brand"><img class="company-logo-title" src="data:image/png;base64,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" alt="Logo da empresa"><div class="company-brand-name">CT LOS<span>Central de Transportes</span></div></div>
 <div class="header-text">
 <h1>Dashboard de Performance Logística</h1>
 <p>Controle operacional de fretes, carregamentos, volumes e entregas</p>
 </div>
-<img class="header-logo" src="https://grupolos.com.br/wp-content/uploads/2023/04/caminhao-translos-654x201.png" alt="Logos do Grupo LOS">
+</div>
+<img class="header-logo" src="https://grupolos.com.br/wp-content/uploads/2023/04/caminhao-translos-654x201.png" alt="Caminhão Translos em movimento">
 </header>
 
 <section class="panel" id="visaoDiaria">
