@@ -9,7 +9,7 @@
 <style>
 :root{--azul:#12345a;--azul2:#1d4e89;--fundo:#f2f5f9;--texto:#263445;--verde:#16834a;--vermelho:#c0392b;--laranja:#d97706;--cinza:#64748b;--borda:#dce3ec}
 *{box-sizing:border-box}
-body{margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(rgba(242,245,249,.91),rgba(242,245,249,.91)),url("https://files.inhire.app/og-images/grupolos.png") center center/cover fixed no-repeat;color:var(--texto)}
+body{margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(rgba(242,245,249,.88),rgba(242,245,249,.88)),url("https://carreira.inhire.com.br/wp-content/uploads/2024/05/GRUPOLOS-LOGOS-03-1024x466.png") center center/cover fixed no-repeat;color:var(--texto)}
 .container{max-width:1700px;margin:auto}
 header{background:linear-gradient(120deg,rgba(16,45,80,.88),rgba(30,84,140,.82)),url("https://grupolos.com.br/wp-content/uploads/2023/01/og-image.jpg") center center/cover no-repeat;color:white;padding:25px;border-radius:14px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .header-text{min-width:0}
@@ -1368,6 +1368,15 @@ function exportarExcel(){
 <footer class="footer-brand" aria-label="Grupo LOS Transportes">
   <img src="https://media.licdn.com/dms/image/v2/C4D1BAQFQz05sTgEemA/company-background_10000/company-background_10000/0/1631742179309/grupolostransportes_cover?e=2147483647&v=beta&t=DCvBZ6maPH_LngWNnqy9pO_9xjGASBCEDU2k2iDdrhU" alt="Grupo LOS Transportes" loading="lazy">
 </footer>
+
+<style>
+#imagem-final-grupo-los{width:100%;display:flex;justify-content:center;align-items:center;margin:36px auto 12px;padding:0 16px;box-sizing:border-box}
+#imagem-final-grupo-los img{display:block;width:100%;max-width:1200px;height:auto;max-height:360px;object-fit:contain;object-position:center;margin:0 auto;border-radius:8px}
+@media(max-width:600px){#imagem-final-grupo-los{margin:24px auto 8px;padding:0 10px}#imagem-final-grupo-los img{max-height:220px}}
+</style>
+<section id="imagem-final-grupo-los" aria-label="Grupo LOS Transportes">
+  <img src="https://media.licdn.com/dms/image/v2/C4D1BAQFQz05sTgEemA/company-background_10000/company-background_10000/0/1631742179309/grupolostransportes_cover?e=2147483647&amp;v=beta&amp;t=DCvBZ6maPH_LngWNnqy9pO_9xjGASBCEDU2k2iDdrhU" alt="Grupo LOS Transportes" loading="lazy">
+</section>
 </body></html>`;
   const blob=new Blob(["\uFEFF",html],{type:"application/vnd.ms-excel;charset=utf-8;"});
   const url=URL.createObjectURL(blob);
@@ -1560,5 +1569,14 @@ document.getElementById("dataOperacao").value=hojeISO();
 atualizarDiasOperacao();
 renderizar();
 </script>
+
+<style>
+#imagem-final-grupo-los{width:100%;display:flex;justify-content:center;align-items:center;margin:36px auto 12px;padding:0 16px;box-sizing:border-box}
+#imagem-final-grupo-los img{display:block;width:100%;max-width:1200px;height:auto;max-height:360px;object-fit:contain;object-position:center;margin:0 auto;border-radius:8px}
+@media(max-width:600px){#imagem-final-grupo-los{margin:24px auto 8px;padding:0 10px}#imagem-final-grupo-los img{max-height:220px}}
+</style>
+<section id="imagem-final-grupo-los" aria-label="Grupo LOS Transportes">
+  <img src="https://media.licdn.com/dms/image/v2/C4D1BAQFQz05sTgEemA/company-background_10000/company-background_10000/0/1631742179309/grupolostransportes_cover?e=2147483647&amp;v=beta&amp;t=DCvBZ6maPH_LngWNnqy9pO_9xjGASBCEDU2k2iDdrhU" alt="Grupo LOS Transportes" loading="lazy">
+</section>
 </body>
 </html>
