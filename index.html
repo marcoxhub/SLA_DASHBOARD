@@ -281,7 +281,7 @@ canvas{max-width:100%;height:auto}
 .flash-card-note{display:block;margin-top:8px;font-size:10px;color:#7b8794}
 .flash-scoreboard{padding:20px 21px;border-radius:15px;background:linear-gradient(125deg,#102f50,#1b496d);box-shadow:0 10px 24px rgba(16,47,80,.16);margin:0 0 20px}
 .flash-score-head{align-items:flex-start}.flash-score-head h3{font-size:18px}.flash-score-caption{margin:5px 0 0;color:#c4d3e0;font-size:10px;line-height:1.45}
-.flash-meters{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.flash-meters{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .flash-meter-label{font-size:10px}.flash-meter-label strong{font-size:14px}
 .flash-track{height:10px;background:rgba(255,255,255,.18)}
 .flash-bottomline{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -624,17 +624,19 @@ tbody tr:hover{background:#edf5f9}
   <div class="flash-card"><small>Fretes no período</small><strong id="frTotal">0</strong><span class="flash-card-note">Carteira analisada</span></div>
   <div class="flash-card"><small>SLA de carregamento</small><strong id="frCarga">0%</strong><span class="flash-card-note" id="frCargaBase">Sem base realizada</span></div>
   <div class="flash-card"><small>SLA de entrega</small><strong id="frEntrega">0%</strong><span class="flash-card-note" id="frEntregaBase">Sem base realizada</span></div>
+  <div class="flash-card"><small>Aderência à programação</small><strong id="frAderencia">0%</strong><span class="flash-card-note" id="frAderenciaBase">Sem base realizada</span></div>
   <div class="flash-card"><small>Atendimento de volume</small><strong id="frAtendimento">0%</strong><span class="flash-card-note">Carregado ÷ disponível</span></div>
   <div class="flash-card"><small>Volume disponível</small><strong id="frDisponivel">0 t</strong><span class="flash-card-note">Volume planejado</span></div>
   <div class="flash-card"><small>Volume carregado</small><strong id="frCarregado">0 t</strong><span class="flash-card-note">Volume realizado</span></div>
-  <div class="flash-card"><small>Volume pendente</small><strong id="frVolumePendente">0 t</strong><span class="flash-card-note">Saldo não carregado</span></div>
+  <div class="flash-card"><small>Volume pendente</small><strong id="frVolumePendente">0 t</strong><span class="flash-card-note">Saldo disponível ainda não carregado</span></div>
   <div class="flash-card"><small>Ocorrências de atraso</small><strong id="frTotalAtrasos">0</strong><span class="flash-card-note" id="frAtrasosNota">Carregamento + entrega</span></div>
 </div>
 <div class="flash-scoreboard">
-  <div class="flash-score-head"><div><span class="flash-eyebrow">VISÃO DE DESEMPENHO</span><h3></h3><p class="flash-score-caption">Indicadores calculados com base nos registros e nas etapas com previsão informada.</p></div><span id="frLeituraRapida" class="flash-reading">Aguardando dados</span></div>
+  <div class="flash-score-head"><div><span class="flash-eyebrow">VISÃO DE DESEMPENHO</span><h3>Saúde da operação</h3><p class="flash-score-caption">Indicadores calculados com base nos registros e nas etapas com previsão informada.</p></div><span id="frLeituraRapida" class="flash-reading">Aguardando dados</span></div>
   <div class="flash-meters">
     <div class="flash-meter"><div class="flash-meter-label"><span>Prazo de carregamento</span><strong id="frBarraCargaTxt">0%</strong></div><div class="flash-track"><span id="frBarraCarga" class="flash-fill"></span></div><small id="frBarraCargaNota">Cumprimento entre carregamentos realizados com previsão</small></div>
     <div class="flash-meter"><div class="flash-meter-label"><span>Prazo de entrega</span><strong id="frBarraEntregaTxt">0%</strong></div><div class="flash-track"><span id="frBarraEntrega" class="flash-fill"></span></div><small id="frBarraEntregaNota">Cumprimento entre entregas realizadas com previsão</small></div>
+    <div class="flash-meter"><div class="flash-meter-label"><span>Aderência à programação</span><strong id="frBarraAderenciaTxt">0%</strong></div><div class="flash-track"><span id="frBarraAderencia" class="flash-fill"></span></div><small id="frBarraAderenciaNota">Carregamentos realizados até a data prevista</small></div>
     <div class="flash-meter"><div class="flash-meter-label"><span>Atendimento de volume</span><strong id="frBarraVolumeTxt">0%</strong></div><div class="flash-track"><span id="frBarraVolume" class="flash-fill"></span></div><small id="frBarraVolumeNota">Volume carregado em relação ao disponível</small></div>
   </div>
   <div class="flash-bottomline">
@@ -1363,6 +1365,10 @@ function gerarFlash(lista,k){
   const noPrazoCarga=lista.filter(f=>f.realCarga&&f.prevCarga&&f.realCarga<=f.prevCarga).length;
   const noPrazoEntrega=lista.filter(f=>f.realEntrega&&f.prevEntrega&&f.realEntrega<=f.prevEntrega).length;
   const slaCarga=pct(noPrazoCarga,realizadosCarga), slaEntrega=pct(noPrazoEntrega,realizadosEntrega);
+  // Aderência usa a mesma regra do indicador avançado: realizado até a data prevista.
+  const baseAderencia=lista.filter(f=>f.prevCarga&&f.realCarga);
+  const aderentes=baseAderencia.filter(f=>f.realCarga<=f.prevCarga).length;
+  const aderencia=pct(aderentes,baseAderencia.length);
   const atendimento=k.disponivel>0?(k.carregado/k.disponivel*100):0;
   const saldo=Math.max(0,k.disponivel-k.carregado);
   const totalAtrasos=atrasosCarga+atrasosEntrega;
@@ -1370,13 +1376,15 @@ function gerarFlash(lista,k){
   const status=document.getElementById("frStatusGeral");
   let nivel="good",rotulo="OPERAÇÃO SOB CONTROLE";
   if(!lista.length){nivel="warn";rotulo="SEM DADOS NO RECORTE";}
-  else if(totalAtrasos>0||(realizadosCarga&&slaCarga<90)||(realizadosEntrega&&slaEntrega<90)){nivel="bad";rotulo="RELATÓRIO";}
+  else if(totalAtrasos>0||(realizadosCarga&&slaCarga<90)||(realizadosEntrega&&slaEntrega<90)){nivel="bad";rotulo="RELATÓRIO OPERACIONAL";}
   else if(pendCarga+pendEntrega>0||semPrevCarga+semPrevEntrega>0||(realizadosCarga&&slaCarga<95)||(realizadosEntrega&&slaEntrega<95)){nivel="warn";rotulo="MONITORAMENTO NECESSÁRIO";}
   if(status){status.className="flash-status "+nivel;status.textContent=rotulo;}
   const leitura=document.getElementById("frLeituraRapida");
   if(leitura){leitura.className="flash-reading"+(nivel==="bad"?" bad":nivel==="warn"?" warn":"");leitura.textContent=nivel==="bad"?"AÇÃO PRIORITÁRIA":nivel==="warn"?"ACOMPANHAMENTO":"DESEMPENHO POSITIVO";}
 
   set("frTotal",k.total);set("frCarga",fmtPct(slaCarga));set("frEntrega",fmtPct(slaEntrega));
+  set("frAderencia",fmtPct(aderencia));
+  set("frAderenciaBase",aderentes+" de "+baseAderencia.length+" carregamento(s) dentro da programação");
   set("frAtendimento",fmtPct(atendimento));set("frDisponivel",formatar(k.disponivel/1000)+" t");
   set("frCarregado",formatar(k.carregado/1000)+" t");set("frVolumePendente",formatar(saldo/1000)+" t");
   set("frConcluidos",fretesConcluidos);set("frTotalAtrasos",totalAtrasos);
@@ -1395,13 +1403,16 @@ function gerarFlash(lista,k){
   };
   barra("frBarraCarga","frBarraCargaTxt",slaCarga);
   barra("frBarraEntrega","frBarraEntregaTxt",slaEntrega);
+  barra("frBarraAderencia","frBarraAderenciaTxt",aderencia);
   barra("frBarraVolume","frBarraVolumeTxt",atendimento);
   set("frBarraCargaNota",realizadosCarga+" carregamento(s) realizado(s) com previsão");
   set("frBarraEntregaNota",realizadosEntrega+" entrega(s) realizada(s) com previsão");
+  set("frBarraAderenciaNota",aderentes+" de "+baseAderencia.length+" carregamento(s) no prazo programado");
   set("frBarraVolumeNota",formatar(k.carregado/1000)+" t de "+formatar(k.disponivel/1000)+" t disponíveis");
 
   let leituraExecutiva="No recorte analisado, foram registrados "+k.total+" frete(s). ";
   leituraExecutiva+="O SLA de carregamento foi de "+fmtPct(slaCarga)+" ("+noPrazoCarga+" de "+realizadosCarga+" realizados com previsão) e o SLA de entrega foi de "+fmtPct(slaEntrega)+" ("+noPrazoEntrega+" de "+realizadosEntrega+"). ";
+  leituraExecutiva+="A aderência à programação foi de "+fmtPct(aderencia)+" ("+aderentes+" de "+baseAderencia.length+" carregamentos realizados até a data prevista). ";
   leituraExecutiva+="A operação carregou "+formatar(k.carregado/1000)+" t de "+formatar(k.disponivel/1000)+" t disponíveis, com atendimento de "+fmtPct(atendimento)+". ";
   leituraExecutiva+=fretesConcluidos+" frete(s) foram concluídos; o saldo de volume ainda não carregado é de "+formatar(saldo/1000)+" t.";
   if(totalAtrasos)leituraExecutiva+=" Há "+totalAtrasos+" ocorrências de atraso entre carregamento e entrega, que demandam plano de recuperação.";
@@ -1412,6 +1423,7 @@ function gerarFlash(lista,k){
   const desempenho=[
     "Carregamento: "+noPrazoCarga+" no prazo de "+realizadosCarga+" realizados com previsão (SLA "+fmtPct(slaCarga)+"); "+atrasosCarga+" atrasado(s), "+pendCarga+" pendente(s) e "+semPrevCarga+" sem previsão.",
     "Entrega: "+noPrazoEntrega+" no prazo de "+realizadosEntrega+" realizadas com previsão (SLA "+fmtPct(slaEntrega)+"); "+atrasosEntrega+" atrasada(s), "+pendEntrega+" pendente(s) e "+semPrevEntrega+" sem previsão.",
+    "Aderência à programação: "+aderentes+" de "+baseAderencia.length+" carregamentos realizados até a data prevista ("+fmtPct(aderencia)+").",
     "Tempo médio entre disponibilidade e carregamento: "+media(lista,"slaC").toFixed(1).replace('.',',')+" dia(s); entre carregamento e entrega: "+media(lista,"slaE").toFixed(1).replace('.',',')+" dia(s), considerando datas realizadas.",
     "Volume: "+formatar(k.carregado/1000)+" t carregadas de "+formatar(k.disponivel/1000)+" t disponíveis; saldo de "+formatar(saldo/1000)+" t.",
     "Conclusão: "+fretesConcluidos+" frete(s) com carregamento e entrega realizados ("+fmtPct(pct(fretesConcluidos,k.total))+" da carteira); "+fretesPendentes+" com ao menos uma etapa ainda não concluída.",
