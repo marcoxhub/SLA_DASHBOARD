@@ -438,6 +438,29 @@ button.red,.red{background:#C41B29}
 @media(prefers-reduced-motion:reduce){.header-logo{animation:none!important}.kpi,.panel,button{transition:none!important}}
 </style>
 
+
+<style id="los-logo-relatorios">
+/* Identidade institucional nos relatórios exportados (imagem e PDF) */
+#flashReport .flash-identity{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:8px;min-width:220px;text-align:right}
+#flashReport .flash-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;padding:10px 14px;background:#fff;border:1px solid #D8D7D9;border-left:5px solid #C41B29;border-radius:10px;color:#053259;font-family:'DM Sans',Arial,sans-serif;font-size:18px;font-weight:900;letter-spacing:1.2px;box-shadow:0 3px 12px rgba(5,50,89,.08)}
+#flashReport .flash-brand img{display:block;width:66px;height:66px;max-width:66px;object-fit:contain;background:#fff}
+#flashReport .flash-date{font-weight:700;color:#636B71}
+@media(max-width:700px){#flashReport .flash-identity{align-items:flex-start;min-width:0}#flashReport .flash-brand img{width:52px;height:52px;max-width:52px}}
+@media print{#flashReport .flash-brand{box-shadow:none;border:1px solid #D8D7D9;border-left:5px solid #C41B29;print-color-adjust:exact;-webkit-print-color-adjust:exact}#flashReport .flash-brand img{width:66px;height:66px}}
+</style>
+
+
+<style id="los-logo-abas-situacao">
+/* Marca d’água discreta nas abas de cada relatório da Situação Operacional */
+#situacaoOperacional .oper-tabs .oper-tab{position:relative;isolation:isolate;overflow:hidden;padding-right:42px!important}
+#situacaoOperacional .oper-tabs .oper-tab .oper-tab-logo{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:25px;height:25px;object-fit:contain;opacity:.20;pointer-events:none;z-index:0;filter:grayscale(1)}
+#situacaoOperacional .oper-tabs .oper-tab.active .oper-tab-logo{opacity:.27;filter:none}
+#situacaoOperacional .oper-tabs .oper-tab{z-index:0}
+#situacaoOperacional .oper-tabs .oper-tab:not(.active) .oper-tab-logo{opacity:.16}
+@media(max-width:600px){#situacaoOperacional .oper-tabs .oper-tab{padding-right:36px!important}#situacaoOperacional .oper-tabs .oper-tab .oper-tab-logo{width:21px;height:21px;right:7px}}
+@media print{#situacaoOperacional .oper-tabs .oper-tab .oper-tab-logo{opacity:.22;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+
 </head>
 <body>
 <nav id="quickSidebar" aria-label="Navegação rápida do dashboard">
@@ -585,9 +608,9 @@ button.red,.red{background:#C41B29}
 <h2>Situação Operacional</h2>
 <p class="oper-subtitle">Acompanhe o cumprimento dos prazos e o fluxo das operações por etapa.</p>
 <div class="oper-tabs" role="tablist" aria-label="Abas da situação operacional">
-<button type="button" class="oper-tab active" role="tab" aria-selected="true" data-oper-tab="resumo">Visão geral</button>
-<button type="button" class="oper-tab" role="tab" aria-selected="false" data-oper-tab="carregamento">Carregamento</button>
-<button type="button" class="oper-tab" role="tab" aria-selected="false" data-oper-tab="entrega">Entrega</button>
+<button type="button" class="oper-tab active" role="tab" aria-selected="true" data-oper-tab="resumo">Visão geral<img class="oper-tab-logo" src="data:image/png;base64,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" alt="" aria-hidden="true"></button>
+<button type="button" class="oper-tab" role="tab" aria-selected="false" data-oper-tab="carregamento">Carregamento<img class="oper-tab-logo" src="data:image/png;base64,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" alt="" aria-hidden="true"></button>
+<button type="button" class="oper-tab" role="tab" aria-selected="false" data-oper-tab="entrega">Entrega<img class="oper-tab-logo" src="data:image/png;base64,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" alt="" aria-hidden="true"></button>
 </div>
 <div class="oper-tab-panel active" data-oper-panel="resumo" role="tabpanel">
 <div class="oper-highlight-grid">
@@ -629,7 +652,7 @@ button.red,.red{background:#C41B29}
 <div class="chart-box"><div class="advanced-card-head"><span class="advanced-tag">ANÁLISE GEOGRÁFICA</span><h3>Ranking de atrasos por destino</h3></div><p>Destinos com maior impacto somado entre carregamento e entrega.</p><div class="table-wrap"><table><thead><tr><th>Destino</th><th>Ocorrências</th><th>Dias acumulados</th><th>Média por ocorrência</th></tr></thead><tbody id="rankingAtrasosDestino"></tbody></table></div></div>
 <div class="chart-box"><div class="advanced-card-head"><span class="advanced-tag">PONTO DE ATENÇÃO</span><h3>Ranking de volume disponível x carregado</h3></div><p>Fretes com maior saldo de toneladas ainda não carregadas.</p><div class="table-wrap"><table><thead><tr><th>Frete / rota e placa</th><th>Destino</th><th>Volume pendente (t)</th><th>Atendimento</th></tr></thead><tbody id="rankingVolumePendente"></tbody></table></div></div>
 <div class="chart-box"><div class="advanced-card-head"><span class="advanced-tag">DESEMPENHO DE FROTA</span><h3>Produtividade por placa</h3></div><p>Compara quantidade de carregamentos, volume movimentado e média por operação.</p><div class="table-wrap"><table><thead><tr><th>Placa</th><th>Carregamentos</th><th>Volume (t)</th><th>Média (t/carga)</th><th>Participação</th></tr></thead><tbody id="produtividadePlaca"></tbody></table></div></div>
-<div class="chart-box chart-wide"><h3>Comparativo de volume disponível x carregado</h3><p>Consolidado dos registros filtrados.</p><div class="table-wrap"><table><thead><tr><th>Volume disponível (t)</th><th>Volume carregado (t)</th><th>Volume pendente (t)</th><th>% atendimento</th></tr></thead><tbody id="comparativoVolumes"></tbody></table></div><div id="barraComparativoVolume" style="height:14px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:12px"><div id="barraVolumeCarregado" style="height:100%;width:0%;background:#16845b;border-radius:20px"></div></div></div>
+<div class="chart-box chart-wide"><h3>Comparativo de volume disponível x carregado</h3><p>Consolidado dos registros filtrados.</p><div class="table-wrap"><table><thead><tr><th>Volume disponível (t)</th><th>Volume carregado (t)</th><th>Volume pendente (t)</th><th>% atendimento</th></tr></thead><tbody id="comparativoVolumes"></tbody></table></div><div id="barraComparativoVolume" style="height:14px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:12px"><div id="barraVolumeCarregado" style="height:100%;width:0%;background:#1D6FA8;border-radius:20px"></div></div></div>
 </div>
 </section>
 
@@ -693,8 +716,10 @@ button.red,.red{background:#C41B29}
 </div>
 <div class="flash-grid">
   <div class="flash-card"><small>Fretes no período</small><strong id="frTotal">0</strong><span class="flash-card-note">Carteira analisada</span></div>
-  <div class="flash-card"><small>SLA de carregamento</small><strong id="frCarga">0%</strong><span class="flash-card-note" id="frCargaBase">Sem base realizada</span></div>
-  <div class="flash-card"><small>SLA de entrega</small><strong id="frEntrega">0%</strong><span class="flash-card-note" id="frEntregaBase">Sem base realizada</span></div>
+  <div class="flash-card"><small>Carregamento no prazo</small><strong id="frCarga">0%</strong><span class="flash-card-note" id="frCargaBase">Sem base realizada</span></div>
+  <div class="flash-card"><small>Entrega no prazo</small><strong id="frEntrega">0%</strong><span class="flash-card-note" id="frEntregaBase">Sem base realizada</span></div>
+  <div class="flash-card"><small>Tempo médio de carregamento</small><strong id="frTempoCarga">0 h</strong><span class="flash-card-note">Disponibilidade até carregamento</span></div>
+  <div class="flash-card"><small>Tempo médio de entrega</small><strong id="frTempoEntrega">0 h</strong><span class="flash-card-note">Carregamento até entrega</span></div>
   <div class="flash-card"><small>Aderência à programação</small><strong id="frAderencia">0%</strong><span class="flash-card-note" id="frAderenciaBase">Sem base realizada</span></div>
   <div class="flash-card"><small>Atendimento de volume</small><strong id="frAtendimento">0%</strong><span class="flash-card-note">Carregado ÷ disponível</span></div>
   <div class="flash-card"><small>Volume disponível</small><strong id="frDisponivel">0 t</strong><span class="flash-card-note">Volume planejado</span></div>
@@ -980,7 +1005,7 @@ function renderizarPaginacao(totalRegistros){
 function mudarPagina(direcao){paginaAtual+=direcao;renderizar()}
 
 /* FERRAMENTAS DE DESENHO DOS GRÁFICOS */
-const CORES=["#16834a","#c0392b","#d97706","#64748b","#1d4e89","#8b5cf6","#0891b2","#be185d","#65a30d","#0f766e"];
+const CORES=["#053259","#1D6FA8","#C41B29","#636B71","#9AA7B2","#244F73","#4B8DBB","#8A2630","#AEB7BE","#3F596B"];
 
 function prepararCanvas(id){
   const canvas=document.getElementById(id);
@@ -994,11 +1019,11 @@ function desenharPizza(id,itens){
   const {ctx,w,h}=prepararCanvas(id);
 
   const cores={
-    "No prazo":"#16a34a",
-    "Atrasados":"#dc2626",
-    "Atrasadas":"#dc2626",
-    "Pendentes":"#f59e0b",
-    "Sem previsão":"#94a3b8"
+    "No prazo":"#1D6FA8",
+    "Atrasados":"#C41B29",
+    "Atrasadas":"#C41B29",
+    "Pendentes":"#636B71",
+    "Sem previsão":"#D8D7D9"
   };
 
   const total=itens.reduce((s,i)=>s+i.valor,0);
@@ -1014,10 +1039,10 @@ function desenharPizza(id,itens){
     ctx.beginPath();
     ctx.arc(cx,cy,raioExterno,0,Math.PI*2);
     ctx.arc(cx,cy,raioInterno,0,Math.PI*2,true);
-    ctx.fillStyle="#e2e8f0";
+    ctx.fillStyle="#D8D7D9";
     ctx.fill();
 
-    ctx.fillStyle="#64748b";
+    ctx.fillStyle="#636B71";
     ctx.font="bold 18px Arial";
     ctx.textAlign="center";
     ctx.fillText("Sem dados",cx,cy+6);
@@ -1050,11 +1075,11 @@ function desenharPizza(id,itens){
   // Número central: percentual no prazo
   ctx.textAlign="center";
   ctx.textBaseline="middle";
-  ctx.fillStyle="#12345a";
+  ctx.fillStyle="#053259";
   ctx.font="bold 34px Arial";
   ctx.fillText(percentual.toFixed(1)+"%",cx,cy-5);
 
-  ctx.fillStyle="#64748b";
+  ctx.fillStyle="#636B71";
   ctx.font="bold 13px Arial";
   ctx.fillText("NO PRAZO",cx,cy+25);
 
@@ -1072,11 +1097,11 @@ function desenharPizza(id,itens){
 
     ctx.textAlign="left";
     ctx.textBaseline="alphabetic";
-    ctx.fillStyle="#334155";
+    ctx.fillStyle="#0B2436";
     ctx.font="bold 15px Arial";
     ctx.fillText(item.nome,w*.62+18,y+1);
 
-    ctx.fillStyle="#64748b";
+    ctx.fillStyle="#636B71";
     ctx.font="13px Arial";
     ctx.fillText(
       `${item.valor} fretes | ${pct.toFixed(1)}%`,
@@ -1088,7 +1113,7 @@ function desenharPizza(id,itens){
 
   // Rodapé do gráfico com total de registros
   ctx.textAlign="center";
-  ctx.fillStyle="#94a3b8";
+  ctx.fillStyle="#9AA7B2";
   ctx.font="12px Arial";
   ctx.fillText("Total analisado: "+total+" fretes",cx,h-16);
 }
@@ -1096,19 +1121,19 @@ function desenharPizza(id,itens){
 function desenharBarras(id,categorias,series){
   const {ctx,w,h}=prepararCanvas(id);
   if(!categorias.length||!series.length||!series.some(s=>s.valores.some(v=>v>0))){
-    ctx.fillStyle="#64748b";ctx.font="18px Arial";ctx.textAlign="center";
+    ctx.fillStyle="#636B71";ctx.font="18px Arial";ctx.textAlign="center";
     ctx.fillText("Sem dados para apresentar",w/2,h/2);return;
   }
   const left=65,right=20,top=46,bottom=75;
   const plotW=w-left-right,plotH=h-top-bottom;
   const max=Math.max(1,...series.flatMap(s=>s.valores));
   const escala=max*1.15;
-  ctx.font="12px Arial";ctx.textAlign="right";ctx.fillStyle="#64748b";
+  ctx.font="12px Arial";ctx.textAlign="right";ctx.fillStyle="#636B71";
   const ocultarEscalaVertical = ["graficoDia","graficoPrevistoRealizado","graficoVolume","graficoAtrasos"].includes(id);
   for(let i=0;i<=4;i++){
     const y=top+plotH-i*plotH/4;
     const val=escala*i/4;
-    ctx.strokeStyle="#e8edf3";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+    ctx.strokeStyle="#D8D7D9";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
     if(!ocultarEscalaVertical) ctx.fillText(val.toFixed(0),left-9,y+4);
   }
   const grupo=plotW/categorias.length;
@@ -1123,7 +1148,7 @@ function desenharBarras(id,categorias,series){
       ctx.fillRect(x,yBar,largura-3,bh);
       // Valor exibido acima de cada barra para leitura direta dos indicadores.
       ctx.save();
-      ctx.fillStyle="#334155";
+      ctx.fillStyle="#0B2436";
       ctx.font="bold 12px Arial";
       ctx.textAlign="center";
       ctx.textBaseline="bottom";
@@ -1132,13 +1157,13 @@ function desenharBarras(id,categorias,series){
       ctx.restore();
     });
     ctx.save();ctx.translate(left+i*grupo+grupo/2,h-bottom+12);
-    ctx.rotate(-Math.PI/5);ctx.textAlign="right";ctx.fillStyle="#475569";ctx.font="11px Arial";
+    ctx.rotate(-Math.PI/5);ctx.textAlign="right";ctx.fillStyle="#636B71";ctx.font="11px Arial";
     ctx.fillText(cat,0,0);ctx.restore();
   });
   let lx=left;
   series.forEach((s)=>{
     ctx.fillStyle=s.cor||CORES[0];ctx.fillRect(lx,h-17,12,12);
-    ctx.fillStyle="#475569";ctx.font="11px Arial";ctx.textAlign="left";
+    ctx.fillStyle="#636B71";ctx.font="11px Arial";ctx.textAlign="left";
     ctx.fillText(s.nome,lx+17,h-7);
     lx+=Math.max(105,s.nome.length*7+35);
   });
@@ -1146,7 +1171,7 @@ function desenharBarras(id,categorias,series){
 function desenharBarrasHorizontais(id,categorias,valores){
   const {ctx,w,h}=prepararCanvas(id);
   if(!categorias.length||!valores.some(v=>v>0)){
-    ctx.fillStyle="#64748b";ctx.font="18px Arial";ctx.textAlign="center";
+    ctx.fillStyle="#636B71";ctx.font="18px Arial";ctx.textAlign="center";
     ctx.fillText("Sem dados para apresentar",w/2,h/2);return;
   }
   const max=Math.max(1,...valores)*1.15;
@@ -1157,11 +1182,11 @@ function desenharBarrasHorizontais(id,categorias,valores){
   categorias.forEach((cat,i)=>{
     const y=top+i*linha;
     const largura=(w-left-right)*(valores[i]/max);
-    ctx.fillStyle="#475569";ctx.textAlign="right";
+    ctx.fillStyle="#636B71";ctx.textAlign="right";
     ctx.fillText(cat,left-10,y+linha*.62);
-    ctx.fillStyle="#64748b";
+    ctx.fillStyle="#636B71";
     ctx.fillRect(left,y+5,largura,Math.max(12,linha-10));
-    ctx.fillStyle="#263445";ctx.textAlign="left";
+    ctx.fillStyle="#0B2436";ctx.textAlign="left";
     ctx.fillText(Number(valores[i]).toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:2}),left+largura+7,y+linha*.62);
   });
 }
@@ -1169,19 +1194,19 @@ function desenharLinha(id,categorias,series){
   const {ctx,w,h}=prepararCanvas(id);
   const todas=series.flatMap(s=>s.valores.filter(v=>v!==null));
   if(!categorias.length||!todas.length){
-    ctx.fillStyle="#64748b";ctx.font="18px Arial";ctx.textAlign="center";
+    ctx.fillStyle="#636B71";ctx.font="18px Arial";ctx.textAlign="center";
     ctx.fillText("Sem dados para apresentar",w/2,h/2);return;
   }
   const left=65,right=25,top=30,bottom=65;
   const plotW=w-left-right,plotH=h-top-bottom;
-  ctx.font="12px Arial";ctx.textAlign="right";ctx.fillStyle="#64748b";
+  ctx.font="12px Arial";ctx.textAlign="right";ctx.fillStyle="#636B71";
   for(let i=0;i<=4;i++){
     const y=top+plotH-i*plotH/4;
-    ctx.strokeStyle="#e8edf3";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+    ctx.strokeStyle="#D8D7D9";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
     ctx.fillText((i*25)+"%",left-9,y+4);
   }
   series.forEach((s,j)=>{
-    ctx.beginPath();ctx.strokeStyle=s.cor||CORES[j];ctx.lineWidth=3;
+    ctx.beginPath();ctx.strokeStyle=s.cor||CORES[j%CORES.length];ctx.lineWidth=3;
     let started=false;
     s.valores.forEach((v,i)=>{
       if(v===null)return;
@@ -1194,13 +1219,13 @@ function desenharLinha(id,categorias,series){
   });
   categorias.forEach((cat,i)=>{
     const x=left+(categorias.length===1?plotW/2:i*plotW/(categorias.length-1));
-    ctx.fillStyle="#475569";ctx.font="11px Arial";ctx.textAlign="center";
+    ctx.fillStyle="#636B71";ctx.font="11px Arial";ctx.textAlign="center";
     ctx.fillText(cat,x,h-bottom+18);
   });
   let lx=left;
   series.forEach(s=>{
-    ctx.fillStyle=s.cor;ctx.fillRect(lx,h-17,13,4);
-    ctx.fillStyle="#475569";ctx.textAlign="left";ctx.font="11px Arial";
+    ctx.fillStyle=s.cor||CORES[0];ctx.fillRect(lx,h-17,13,4);
+    ctx.fillStyle="#636B71";ctx.textAlign="left";ctx.font="11px Arial";
     ctx.fillText(s.nome,lx+19,h-12);lx+=145;
   });
 }
@@ -1226,20 +1251,20 @@ function atualizarGraficos(lista){
   const rotulos=datasExibidas.map(dataBR);
 
   const cargas=datasExibidas.map(d=>lista.filter(f=>f.realCarga===d).length);
-  desenharBarras("graficoDia",rotulos,[{nome:"Carregamentos",valores:cargas,cor:"#1d4e89"}]);
+  desenharBarras("graficoDia",rotulos,[{nome:"Carregamentos",valores:cargas,cor:"#1D6FA8"}]);
 
   const previstos=datasExibidas.map(d=>lista.filter(f=>f.prevCarga===d).length);
   const realizados=datasExibidas.map(d=>lista.filter(f=>f.realCarga===d).length);
   desenharBarras("graficoPrevistoRealizado",rotulos,[
-    {nome:"Previstos",valores:previstos,cor:"#64748b"},
-    {nome:"Realizados",valores:realizados,cor:"#64748b"}
+    {nome:"Previstos",valores:previstos,cor:"#636B71"},
+    {nome:"Realizados",valores:realizados,cor:"#1D6FA8"}
   ]);
 
   const volDisp=datasExibidas.map(d=>lista.filter(f=>(f.dataOperacao||f.realCarga||f.disponibilidade)===d).reduce((s,f)=>s+numero(f.volumeDisponivel)/1000,0));
   const volCar=datasExibidas.map(d=>lista.filter(f=>(f.dataOperacao||f.realCarga||f.disponibilidade)===d).reduce((s,f)=>s+numero(f.volumeCarregado)/1000,0));
   desenharBarras("graficoVolume",rotulos,[
-    {nome:"Disponível (t)",valores:volDisp,cor:"#64748b"},
-    {nome:"Carregado (t)",valores:volCar,cor:"#64748b"}
+    {nome:"Disponível (t)",valores:volDisp,cor:"#053259"},
+    {nome:"Carregado (t)",valores:volCar,cor:"#1D6FA8"}
   ]);
 
   const porUF={};
@@ -1267,7 +1292,7 @@ function atualizarGraficos(lista){
     else faixas["Acima de 7 dias"]++;
   });
   desenharBarras("graficoAtrasos",Object.keys(faixas),[
-    {nome:"Fretes atrasados",valores:Object.values(faixas),cor:"#c0392b"}
+    {nome:"Fretes atrasados",valores:Object.values(faixas),cor:"#C41B29"}
   ]);
 
   // Ranking dos 10 fretes com maior volume carregado, consolidado por identificação do frete.
@@ -1454,6 +1479,12 @@ function gerarFlash(lista,k){
   if(leitura){leitura.className="flash-reading"+(nivel==="bad"?" bad":nivel==="warn"?" warn":"");leitura.textContent=nivel==="bad"?"AÇÃO PRIORITÁRIA":nivel==="warn"?"ACOMPANHAMENTO":"DESEMPENHO POSITIVO";}
 
   set("frTotal",k.total);set("frCarga",fmtPct(slaCarga));set("frEntrega",fmtPct(slaEntrega));
+  const cargasComTempo=lista.filter(f=>f.disponibilidade&&f.realCarga);
+  const entregasComTempo=lista.filter(f=>f.realCarga&&f.realEntrega);
+  const mediaCargaHoras=cargasComTempo.length?media(cargasComTempo,"slaC")*24:null;
+  const mediaEntregaHoras=entregasComTempo.length?media(entregasComTempo,"slaE")*24:null;
+  set("frTempoCarga",mediaCargaHoras===null?"—":mediaCargaHoras.toFixed(1).replace(".",",")+" h");
+  set("frTempoEntrega",mediaEntregaHoras===null?"—":mediaEntregaHoras.toFixed(1).replace(".",",")+" h");
   set("frAderencia",fmtPct(aderencia));
   set("frAderenciaBase",aderentes+" de "+baseAderencia.length+" carregamento(s) dentro da programação");
   set("frAtendimento",fmtPct(atendimento));set("frDisponivel",formatar(k.disponivel/1000)+" t");
@@ -1548,7 +1579,7 @@ function exportarExcel(){
       dataBR(f.prevEntrega),dataBR(f.realEntrega),c.slaE??"",c.statusE
     ];
   });
-  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial;font-size:10pt}th{background:#12345a;color:white}th,td{border:1px solid #999;padding:6px}</style></head><body><table>${[cab,...linhas].map((linha,i)=>`<tr>${linha.map(v=>i===0?`<th>${escapar(v)}</th>`:`<td>${escapar(v)}</td>`).join("")}</tr>`).join("")}</table>
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial;font-size:10pt}th{background:#053259;color:white}th,td{border:1px solid #999;padding:6px}</style></head><body><table>${[cab,...linhas].map((linha,i)=>`<tr>${linha.map(v=>i===0?`<th>${escapar(v)}</th>`:`<td>${escapar(v)}</td>`).join("")}</tr>`).join("")}</table>
 <footer class="footer-brand" aria-label="Grupo LOS Transportes">
   <img src="https://media.licdn.com/dms/image/v2/C4D1BAQFQz05sTgEemA/company-background_10000/company-background_10000/0/1631742179309/grupolostransportes_cover?e=2147483647&v=beta&t=DCvBZ6maPH_LngWNnqy9pO_9xjGASBCEDU2k2iDdrhU" alt="Grupo LOS Transportes" loading="lazy">
 </footer>
@@ -1783,3 +1814,18 @@ renderizar();
 </script>
 </body>
 </html>
+<style id="los-relatorios-graficos-identidade">
+/* Identidade visual C.O.R.E. aplicada também aos relatórios e gráficos */
+:root{--los-navy:#053259;--los-blue:#1D6FA8;--los-red:#C41B29;--los-gray:#636B71;--los-light:#D8D7D9}
+.chart-box canvas{accent-color:#1D6FA8}
+.chart-box{border-top:3px solid #053259}
+.chart-box h3{color:#053259}
+#flashReport .flash-title{border-bottom-color:#C41B29}
+#flashReport .flash-card{border-top-color:#1D6FA8}
+#flashReport .flash-section h3{color:#053259}
+#flashReport .flash-scoreboard{background:#053259!important;border-color:#1D6FA8!important}
+#flashReport .flash-scoreboard .flash-score-head{background:#053259!important}
+#flashReport .flash-scoreboard .flash-score-item{border-color:rgba(255,255,255,.2)!important}
+#flashReport .flash-scoreboard .flash-score-item strong{color:#fff!important}
+@media print{.chart-box,#flashReport{border-color:#D8D7D9!important;box-shadow:none!important}.chart-box h3,#flashReport .flash-title h2{color:#053259!important}}
+</style>
